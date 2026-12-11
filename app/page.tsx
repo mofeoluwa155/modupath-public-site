@@ -1,4 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Modupath | Your Pathway to Excellence",
+  description: "Explore Modupath learning pathways and independent school-based assessment support for Scotland's S1–S6 learners.",
+  alternates: { canonical: "/" }
+};
 
 export default function HomePage() {
   return (
