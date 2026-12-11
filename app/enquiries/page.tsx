@@ -3,7 +3,8 @@ import EnquiryForm from "../components/EnquiryForm";
 
 export const metadata: Metadata = {
   title: "Make an enquiry",
-  description: "Contact Modupath with questions about learning pathways, assessments or school enquiries."
+  description: "Contact Modupath with questions about learning pathways, assessments or school enquiries.",
+  alternates: { canonical: "/enquiries" }
 };
 
 export default function EnquiriesPage() {
