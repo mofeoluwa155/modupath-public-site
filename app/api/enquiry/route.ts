@@ -172,7 +172,7 @@ export async function POST(request: NextRequest) {
       message: clean(body.message, 5000)
     };
 
-    const emailPattern = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const problems: string[] = [];
 
     if (!enquiry.fullName) problems.push("enter your full name");
