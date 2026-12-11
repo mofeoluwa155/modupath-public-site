@@ -26,20 +26,65 @@ function escapeHtml(value: string): string {
   })[char] || char);
 }
 
+function normalisePrivateKey(rawValue: string): string {
+  let value = rawValue.trim();
+
+  // Accept either the private_key value itself or a service-account JSON object.
+  if (value.startsWith("{")) {
+    try {
+      const parsed: unknown = JSON.parse(value);
+      if (
+        parsed &&
+        typeof parsed === "object" &&
+        "private_key" in parsed &&
+        typeof parsed.private_key === "string"
+      ) {
+        value = parsed.private_key;
+      }
+    } catch {
+      // Continue with the original value; the format check below will reject it safely.
+    }
+  }
+
+  value = value
+    .replace(/^["']|["']$/g, "")
+    .replace(/\\n/g, "\n")
+    .replace(/\r\n/g, "\n")
+    .trim();
+
+  if (
+    !value.includes("-----BEGIN PRIVATE KEY-----") ||
+    !value.includes("-----END PRIVATE KEY-----")
+  ) {
+    throw new Error(
+      "Firebase private key format is invalid. FIREBASE_PRIVATE_KEY must contain the service account private_key in PEM format."
+    );
+  }
+
+  return value;
+}
+
 function getDatabase() {
   const projectId = process.env.FIREBASE_PROJECT_ID;
   const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
-  const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n");
+  const rawPrivateKey = process.env.FIREBASE_PRIVATE_KEY;
 
-  if (!projectId || !clientEmail || !privateKey) {
+  if (!projectId || !clientEmail || !rawPrivateKey) {
     throw new Error("Firebase server credentials are not configured.");
   }
 
-  const app = getApps()[0] || initializeApp({
-    credential: cert({ projectId, clientEmail, privateKey })
-  });
+  const privateKey = normalisePrivateKey(rawPrivateKey);
 
-  return getFirestore(app);
+  try {
+    const app = getApps()[0] || initializeApp({
+      credential: cert({ projectId, clientEmail, privateKey })
+    });
+    return getFirestore(app);
+  } catch {
+    throw new Error(
+      "Firebase credentials could not be initialised. Check that FIREBASE_CLIENT_EMAIL and FIREBASE_PRIVATE_KEY come from the same Firebase service-account JSON file."
+    );
+  }
 }
 
 export async function POST(request: NextRequest) {
