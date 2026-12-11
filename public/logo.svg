@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Modupath emblem">
+  <defs>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#123f86"/><stop offset="1" stop-color="#071b3a"/></linearGradient>
+    <linearGradient id="purple" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8a49d5"/><stop offset="1" stop-color="#4c2392"/></linearGradient>
+  </defs>
+  <path d="M17 78 25 32 47 52 60 20 73 52 96 32 103 78" fill="none" stroke="url(#blue)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M21 87 Q60 69 99 87 L60 105 Z" fill="url(#blue)"/>
+  <path d="M29 88 Q60 78 91 88 L60 98 Z" fill="#fff" opacity=".95"/>
+  <path d="M36 16 60 4 84 16 60 28 Z" fill="#0b1e3b" stroke="#d8ad48" stroke-width="2"/>
+  <path d="M60 28 V40" stroke="#d8ad48" stroke-width="3"/>
+  <path d="M60 40 Q66 47 60 51 Q54 47 60 40" fill="#d8ad48"/>
+  <path d="M73 42 Q92 38 105 22" fill="none" stroke="url(#purple)" stroke-width="4" stroke-linecap="round"/>
+  <path d="m106 10 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#d8ad48"/>
+  <path d="M17 78 Q39 72 60 84 Q81 72 103 78" fill="none" stroke="url(#purple)" stroke-width="5" stroke-linecap="round"/>
+</svg>
