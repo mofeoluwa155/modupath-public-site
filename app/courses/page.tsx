@@ -3,7 +3,8 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Courses for S1–S6",
-  description: "Explore Modupath's planned stage-based learning pathways for Scotland's S1–S6 learners."
+  description: "Explore Modupath's planned stage-based learning pathways for Scotland's S1–S6 learners.",
+  alternates: { canonical: "/courses" }
 };
 
 const stages = [
