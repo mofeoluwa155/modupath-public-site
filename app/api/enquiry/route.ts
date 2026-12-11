@@ -61,12 +61,19 @@ export async function POST(request: NextRequest) {
     };
 
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (
-      !enquiry.fullName || !emailPattern.test(enquiry.email) ||
-      !allowedTypes.has(enquiry.enquiryType) || !enquiry.subject ||
-      !enquiry.message || enquiry.message.length < 5
-    ) {
-      return NextResponse.json({ error: "Please complete all required fields with valid information." }, { status: 400 });
+    const problems: string[] = [];
+
+    if (!enquiry.fullName) problems.push("enter your full name");
+    if (!emailPattern.test(enquiry.email)) problems.push("enter a valid email address");
+    if (!allowedTypes.has(enquiry.enquiryType)) problems.push("select an enquiry type");
+    if (!enquiry.subject) problems.push("enter a subject");
+    if (!enquiry.message) problems.push("write a message");
+
+    if (problems.length > 0) {
+      return NextResponse.json(
+        { error: "Please check the form: " + problems.join(", ") + "." },
+        { status: 400 }
+      );
     }
 
     const db = getDatabase();
@@ -100,14 +107,41 @@ export async function POST(request: NextRequest) {
           message: escapeHtml(enquiry.message).replace(/\n/g, "<br>")
         };
 
+        const textBody = [
+          "A new Modupath enquiry has been submitted.",
+          "",
+          "Reference: " + doc.id,
+          "Name: " + enquiry.fullName,
+          "Email: " + enquiry.email,
+          "Enquiry type: " + enquiry.enquiryType,
+          "School / organisation: " + (enquiry.organisation || "Not provided"),
+          "Subject: " + enquiry.subject,
+          "",
+          "Message:",
+          enquiry.message
+        ].join("\n");
+
+        const htmlBody =
+          '<div style="font-family:Arial,sans-serif;color:#182438;line-height:1.6;max-width:680px">' +
+          '<h2 style="color:#0b1e3b">New Modupath enquiry</h2>' +
+          '<p>A new enquiry has been submitted through the Modupath website.</p>' +
+          '<table cellpadding="8" cellspacing="0" style="border-collapse:collapse;width:100%">' +
+          '<tr><td><b>Reference</b></td><td>' + escapeHtml(doc.id) + '</td></tr>' +
+          '<tr><td><b>Full name</b></td><td>' + safe.fullName + '</td></tr>' +
+          '<tr><td><b>Email</b></td><td>' + safe.email + '</td></tr>' +
+          '<tr><td><b>Enquiry type</b></td><td>' + safe.enquiryType + '</td></tr>' +
+          '<tr><td><b>School / organisation</b></td><td>' + safe.organisation + '</td></tr>' +
+          '<tr><td><b>Subject</b></td><td>' + safe.subject + '</td></tr>' +
+          '</table><h3>Message</h3><p>' + safe.message + '</p>' +
+          '<p style="color:#637087;font-size:12px">Reply directly to this email to respond to the sender.</p></div>';
+
         await transporter.sendMail({
           from: { name: "Modupath Enquiries", address: gmailUser },
           to: recipient,
           replyTo: enquiry.email,
-          subject: `New Modupath enquiry: ${enquiry.subject}`,
-          text:
-            `A new Modupath enquiry has been submitted.\n\nReference: ${doc.id}\nName: ${enquiry.fullName}\nEmail: ${enquiry.email}\nEnquiry type: ${enquiry.enquiryType}\nSchool / organisation: ${enquiry.organisation || "Not provided"}\nSubject: ${enquiry.subject}\n\nMessage:\n${enquiry.message}`,
-          html: `<div style="font-family:Arial,sans-serif;color:#182438;line-height:1.6;max-width:680px"><h2 style="color:#0b1e3b">New Modupath enquiry</h2><p>A new enquiry has been submitted through the Modupath website.</p><table cellpadding="8" cellspacing="0" style="border-collapse:collapse;width:100%"><tr><td><b>Reference</b></td><td>${doc.id}</td></tr><tr><td><b>Full name</b></td><td>${safe.fullName}</td></tr><tr><td><b>Email</b></td><td>${safe.email}</td></tr><tr><td><b>Enquiry type</b></td><td>${safe.enquiryType}</td></tr><tr><td><b>School / organisation</b></td><td>${safe.organisation}</td></tr><tr><td><b>Subject</b></td><td>${safe.subject}</td></tr></table><h3>Message</h3><p>${safe.message}</p><p style="color:#637087;font-size:12px">Reply directly to this email to respond to the sender.</p></div>`
+          subject: "New Modupath enquiry: " + enquiry.subject,
+          text: textBody,
+          html: htmlBody
         });
         notificationSent = true;
       } catch (mailError) {
