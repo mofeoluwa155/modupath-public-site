@@ -3,7 +3,8 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Assessments and exam preparation",
-  description: "Learn about Modupath's planned original assessment materials and school-based assessment approach."
+  description: "Learn about Modupath's planned original assessment materials and school-based assessment approach.",
+  alternates: { canonical: "/assessments" }
 };
 
 export default function AssessmentsPage() {
