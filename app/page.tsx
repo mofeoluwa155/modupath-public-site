@@ -25,11 +25,18 @@ export default function HomePage() {
               <Link className="button secondary" href="/enquiries">Make an enquiry</Link>
             </div>
           </div>
-          <div className="hero-art" aria-label="Modupath learning emblem">
-            <div className="hero-emblem">
-              <img src="/logo.svg" alt="Modupath emblem with graduation cap, pathway and open book" />
-            </div>
-            <div className="hero-note">Your Pathway to Excellence</div>
+          <div className="hero-art">
+            <figure className="hero-photo-frame">
+              <img
+                src="/images/students-classroom.webp"
+                alt="Illustrative photograph of secondary-school students studying together around a laptop."
+                fetchPriority="high"
+              />
+              <figcaption className="hero-photo-caption">
+                <strong>Learning together. Progressing together.</strong>
+                <span>Illustrative classroom photograph</span>
+              </figcaption>
+            </figure>
           </div>
         </div>
       </section>
