@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Modupath | Your Pathway to Excellence",
-  description: "Explore Modupath learning pathways and independent school-based assessment support for Scotland's S1–S6 learners.",
+  description: "Explore Modupath learning pathways and school-based assessment support for Scotland's S1–S6 learners.",
   alternates: { canonical: "/" }
 };
 
@@ -16,9 +16,9 @@ export default function HomePage() {
             <div className="eyebrow">Learn · Assess · Achieve</div>
             <h1>Your next step starts with a <span>strong foundation.</span></h1>
             <p>
-              Modupath is an independent education initiative shaped around Scotland&apos;s
-              S1–S6 journey. We aim to make learning more structured, assessment preparation
-              more purposeful and progress easier to understand.
+              Modupath supports Scotland&apos;s S1–S6 learning journey with structured
+              pathways, purposeful assessment preparation and clear opportunities to
+              build knowledge and make progress.
             </p>
             <div className="hero-actions">
               <Link className="button" href="/courses">Explore learning pathways</Link>
@@ -40,9 +40,9 @@ export default function HomePage() {
             <div className="kicker">The Modupath approach</div>
             <h2>Learning with direction. Progress with purpose.</h2>
             <p>
-              Every stage of school brings different demands. Modupath is being developed
-              to support learners and schools with a clear structure from early secondary
-              foundations through senior-stage assessment preparation.
+              Every stage of school brings different demands. Modupath brings learning,
+              practice and feedback together to support students from early secondary
+              foundations through senior-stage preparation.
             </p>
           </div>
           <div className="cards">
@@ -55,7 +55,7 @@ export default function HomePage() {
             <article className="card">
               <div className="card-symbol">02</div>
               <h3>Prepare with purpose</h3>
-              <p>Develop structured practice and original assessment materials to help learners understand expectations and identify areas to improve.</p>
+              <p>Use structured practice and carefully developed assessment materials to help learners understand expectations and identify areas to improve.</p>
               <Link className="text-link" href="/assessments">Our assessment approach →</Link>
             </article>
             <article className="card">
@@ -74,8 +74,8 @@ export default function HomePage() {
             <div className="kicker">A clear pathway</div>
             <h2>From the first steps in secondary school to senior-stage preparation.</h2>
             <p>
-              Modupath is being designed around the Scottish S1–S6 structure. The focus is
-              not simply on completing questions; it is on understanding concepts, practising
+              Modupath follows the Scottish S1–S6 structure. The focus is not simply
+              on completing questions; it is on understanding concepts, practising
               carefully and using feedback to make progress.
             </p>
             <Link className="text-link" href="/about">Discover the Modupath vision →</Link>
@@ -85,8 +85,8 @@ export default function HomePage() {
             <p>Three connected parts of one learning journey: strengthen understanding, apply knowledge and recognise progress.</p>
             <ul className="check-list">
               <li>Clear stage-based learning pathways</li>
-              <li>Original practice and assessment materials</li>
-              <li>School-centred delivery model under development</li>
+              <li>Purposeful practice and assessment materials</li>
+              <li>School-centred delivery and feedback</li>
             </ul>
           </div>
         </div>
