@@ -270,3 +270,109 @@ main { min-width: 0; animation: page-enter .42s ease-out both; }
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Official Modupath identity and classroom photography */
+.site-header {
+  background: rgba(7, 24, 54, .97);
+  border-bottom: 1px solid rgba(216,173,72,.42);
+}
+.site-header .brand-copy strong { color: #fff; }
+.site-header .brand-copy small { color: #d9e3f0; }
+.site-header .brand-mark {
+  width: 68px;
+  height: 62px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 8px rgba(0,0,0,.18));
+}
+.site-header .main-nav { color: #ecf1f8; }
+.site-header .main-nav a:not(.nav-cta):hover { color: #f2cc66; }
+.site-header .nav-cta {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #10213d !important;
+}
+.site-header .nav-cta:hover {
+  background: #f1ce78;
+  border-color: #f1ce78;
+}
+.site-header .mobile-menu summary {
+  color: #fff;
+  border-color: rgba(255,255,255,.35);
+  background: rgba(255,255,255,.06);
+}
+.site-header .menu-lines i { background: #fff; }
+.site-header .mobile-nav { color: var(--ink); }
+.site-header .mobile-nav .nav-cta {
+  color: #10213d !important;
+  background: var(--gold);
+}
+.hero-art {
+  min-height: 0;
+  width: 100%;
+}
+.hero-photo-frame {
+  position: relative;
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 24px;
+  aspect-ratio: 1.27 / 1;
+  background: #dce5f0;
+  border: 1px solid rgba(255,255,255,.26);
+  box-shadow: 0 25px 70px rgba(0,0,0,.32);
+}
+.hero-photo-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 54%, rgba(5,19,42,.78) 100%);
+  pointer-events: none;
+}
+.hero-photo-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 42% center;
+  transform: scale(1.005);
+  transition: transform .7s cubic-bezier(.2,.75,.25,1);
+}
+.hero-photo-frame:hover img { transform: scale(1.045); }
+.hero-photo-caption {
+  position: absolute;
+  z-index: 1;
+  left: 22px;
+  right: 22px;
+  bottom: 18px;
+  display: grid;
+  gap: 2px;
+  color: white;
+}
+.hero-photo-caption strong {
+  color: white;
+  font: 800 clamp(15px,1.5vw,20px)/1.25 Inter,ui-sans-serif,system-ui,sans-serif;
+}
+.hero-photo-caption span {
+  color: rgba(255,255,255,.82);
+  font-size: 11px;
+  letter-spacing: .04em;
+}
+@media (min-width: 901px) {
+  .hero-inner { gap: 48px; }
+  .hero-photo-frame { max-width: 500px; margin-left: auto; }
+}
+@media (max-width: 900px) {
+  .site-header .header-inner { align-items: center; }
+  .site-header .brand-mark { width: 58px; height: 54px; }
+  .hero-art { min-height: 0; }
+  .hero-photo-frame { width: min(100%, 680px); margin-inline: auto; aspect-ratio: 1.6 / 1; }
+}
+@media (max-width: 620px) {
+  .site-header .brand-mark { width: 48px; height: 46px; }
+  .site-header .brand-copy strong { color: #fff; font-size: 16px; }
+  .site-header .brand-copy small { color: #d9e3f0; font-size: 9px; }
+  .site-header .mobile-menu summary { font-size: 13px; }
+  .hero-photo-frame { aspect-ratio: 1.2 / 1; border-radius: 17px; }
+  .hero-photo-caption { left: 14px; right: 14px; bottom: 12px; }
+}
