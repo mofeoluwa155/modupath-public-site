@@ -17,7 +17,6 @@ export const metadata: Metadata = {
     "Modupath", "Scottish education", "S1", "S2", "S3", "S4", "S5", "S6",
     "National 5 preparation", "school assessment", "learning resources Scotland"
   ],
-  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     locale: "en_GB",
