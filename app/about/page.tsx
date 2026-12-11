@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "About Modupath",
-  description: "Learn about Modupath's purpose, educational approach and independent status."
+  description: "Learn about Modupath's purpose, educational approach and independent status.",
+  alternates: { canonical: "/about" }
 };
 
 export default function AboutPage() {
