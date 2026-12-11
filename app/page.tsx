@@ -28,13 +28,21 @@ export default function HomePage() {
           <div className="hero-art">
             <figure className="hero-photo-frame">
               <img
-                src="/images/students-classroom.webp"
-                alt="Illustrative photograph of secondary-school students studying together around a laptop."
+                src="https://images.pexels.com/photos/8199144/pexels-photo-8199144.jpeg?auto=compress&cs=tinysrgb&w=1600"
+                alt="Students collaborating and studying together in a classroom."
                 fetchPriority="high"
+                decoding="async"
               />
               <figcaption className="hero-photo-caption">
                 <strong>Learning together. Progressing together.</strong>
-                <span>Illustrative classroom photograph</span>
+                <a
+                  className="photo-credit"
+                  href="https://www.pexels.com/photo/students-sitting-inside-a-classroom-8199144/"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Photo by Yan Krukau on Pexels
+                </a>
               </figcaption>
             </figure>
           </div>
@@ -88,13 +96,32 @@ export default function HomePage() {
             <Link className="text-link" href="/about">Discover the Modupath vision →</Link>
           </div>
           <div className="split-panel">
-            <h2>Learn. Assess. Achieve.</h2>
-            <p>Three connected parts of one learning journey: strengthen understanding, apply knowledge and recognise progress.</p>
-            <ul className="check-list">
-              <li>Clear stage-based learning pathways</li>
-              <li>Purposeful practice and assessment materials</li>
-              <li>School-centred delivery and feedback</li>
-            </ul>
+            <img
+              className="split-panel-photo"
+              src="https://images.pexels.com/photos/5427660/pexels-photo-5427660.jpeg?auto=compress&cs=tinysrgb&w=1400"
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+              decoding="async"
+            />
+            <div className="split-panel-overlay" aria-hidden="true" />
+            <div className="split-panel-content">
+              <h2>Learn. Assess. Achieve.</h2>
+              <p>Three connected parts of one learning journey: strengthen understanding, apply knowledge and recognise progress.</p>
+              <ul className="check-list">
+                <li>Clear stage-based learning pathways</li>
+                <li>Purposeful practice and assessment materials</li>
+                <li>School-centred delivery and feedback</li>
+              </ul>
+              <a
+                className="photo-credit"
+                href="https://www.pexels.com/photo/students-sitting-inside-a-classroom-5427660/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Classroom photo by Tima Miroshnichenko on Pexels
+              </a>
+            </div>
           </div>
         </div>
       </section>
