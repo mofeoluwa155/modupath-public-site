@@ -41,7 +41,7 @@ export default function PrivacyPage() {
         <p>We do not sell personal information or share it with advertisers.</p>
 
         <h2>6. How long do we keep it?</h2>
-        <p>We keep enquiry information while it is needed to respond, follow up and manage any related arrangement. When it is no longer needed for those purposes, it is deleted. Enquiries that do not lead to an ongoing arrangement are normally kept for no longer than 12 months after the last meaningful contact, unless a longer period is required to meet a legal obligation or resolve a dispute.</p>
+        <p>We keep enquiry information only while it is reasonably needed to respond, follow up and manage any related arrangement. We review records and arrange deletion when they are no longer needed or when a valid deletion request applies. Database records are currently removed manually; an automatic expiry timer is not configured. Copies of notification emails may also remain in the Modupath inbox until they are deleted.</p>
 
         <h2>7. Your data protection rights</h2>
         <p>Depending on the circumstances, you can ask us for a copy of your information, ask us to correct it, ask us to delete it, ask us to limit how it is used, or object to its use. Some rights apply only in particular circumstances.</p>
