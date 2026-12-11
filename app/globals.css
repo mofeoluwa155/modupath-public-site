@@ -376,3 +376,60 @@ main { min-width: 0; animation: page-enter .42s ease-out both; }
   .hero-photo-frame { aspect-ratio: 1.2 / 1; border-radius: 17px; }
   .hero-photo-caption { left: 14px; right: 14px; bottom: 12px; }
 }
+
+
+/* Contrast and educational photography refinements */
+.hero h1 {
+  color: #fff;
+}
+
+.hero-photo-caption .photo-credit,
+.split-panel-content .photo-credit {
+  display: inline-block;
+  width: fit-content;
+  margin-top: 7px;
+  color: rgba(255,255,255,.82);
+  font-size: 11px;
+  line-height: 1.45;
+  letter-spacing: .02em;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.hero-photo-caption .photo-credit:hover,
+.split-panel-content .photo-credit:hover {
+  color: #fff;
+}
+
+.split-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #0b1e3b;
+}
+
+.split-panel-photo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .52;
+}
+
+.split-panel-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(135deg, rgba(11,30,59,.92), rgba(28,58,105,.86));
+}
+
+.split-panel-content {
+  position: relative;
+  z-index: 2;
+}
+
+.split-panel-content .photo-credit {
+  margin-top: 18px;
+}
