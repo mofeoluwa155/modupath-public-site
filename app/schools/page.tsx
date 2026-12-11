@@ -3,7 +3,8 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Information for schools",
-  description: "Information for schools interested in Modupath's planned course and school-based assessment model."
+  description: "Information for schools interested in Modupath's planned course and school-based assessment model.",
+  alternates: { canonical: "/schools" }
 };
 
 export default function SchoolsPage() {
