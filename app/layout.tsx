@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     template: "%s | Modupath"
   },
   description:
-    "Modupath is an independent education initiative developing structured learning and school-based assessment pathways for Scotland's S1–S6 learners.",
+    "Modupath provides structured learning pathways and school-based assessment support for Scotland's S1–S6 learners.",
   applicationName: "Modupath",
   keywords: [
     "Modupath", "Scottish education", "S1", "S2", "S3", "S4", "S5", "S6",
@@ -65,6 +65,17 @@ function BrandMark() {
   );
 }
 
+function NavigationLinks() {
+  return (
+    <>
+      {navItems.map(([label, href]) => (
+        <Link key={href} href={href}>{label}</Link>
+      ))}
+      <Link href="/enquiries" className="nav-cta">Make an enquiry</Link>
+    </>
+  );
+}
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const orgSchema = {
     "@context": "https://schema.org",
@@ -72,7 +83,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     name: "Modupath",
     url: siteUrl,
     description:
-      "An independent education initiative focused on structured learning and school-based assessment support for Scotland's S1–S6 stages.",
+      "An education initiative focused on structured learning and school-based assessment support for Scotland's S1–S6 stages.",
     email: "rmofeoluwa@gmail.com"
   };
 
@@ -87,11 +98,17 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <div className="container header-inner">
             <BrandMark />
             <nav className="main-nav" aria-label="Main navigation">
-              {navItems.map(([label, href]) => (
-                <Link key={href} href={href}>{label}</Link>
-              ))}
-              <Link href="/enquiries" className="nav-cta">Make an enquiry</Link>
+              <NavigationLinks />
             </nav>
+            <details className="mobile-menu">
+              <summary aria-label="Open navigation menu">
+                <span className="menu-lines" aria-hidden="true"><i /><i /><i /></span>
+                <span>Menu</span>
+              </summary>
+              <nav className="mobile-nav" aria-label="Mobile navigation">
+                <NavigationLinks />
+              </nav>
+            </details>
           </div>
         </header>
         <main>{children}</main>
@@ -119,7 +136,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           </div>
           <div className="container footer-bottom">
             <span>© {new Date().getFullYear()} Modupath. All rights reserved.</span>
-            <span>Independent educational initiative · Scotland</span>
+            <span>Supporting learning across Scotland</span>
           </div>
         </footer>
       </body>
