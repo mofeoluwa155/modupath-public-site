@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Privacy notice",
-  description: "How Modupath handles information submitted through its website enquiry form."
+  description: "How Modupath handles information submitted through its website enquiry form.",
+  alternates: { canonical: "/privacy" }
 };
 
 export default function PrivacyPage() {
