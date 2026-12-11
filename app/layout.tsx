@@ -17,6 +17,11 @@ export const metadata: Metadata = {
     "Modupath", "Scottish education", "S1", "S2", "S3", "S4", "S5", "S6",
     "National 5 preparation", "school assessment", "learning resources Scotland"
   ],
+  authors: [{ name: "Modupath" }],
+  alternates: { canonical: "/" },
+  verification: {
+    google: "iO2jvIxyMM_g8ZHXPzRiZp_ZoxINlSFtd02uzloxo0E"
+  },
   openGraph: {
     type: "website",
     locale: "en_GB",
