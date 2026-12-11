@@ -37,9 +37,9 @@ export default function EnquiryForm() {
 
       setStatus("success");
       setFeedback(
-        result.notificationSent === false
-          ? "Your enquiry has been saved. The email notification is temporarily unavailable, but your message has not been lost."
-          : "Thank you. Your enquiry has been received successfully."
+        result.notificationQueued === false
+          ? "Your enquiry has been saved, but email notifications are not configured at the moment. Your message has not been lost."
+          : "Thank you. Your enquiry has been received successfully. An email notification is being processed."
       );
       form.reset();
     } catch (error) {
