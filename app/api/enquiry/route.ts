@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
 import nodemailer from "nodemailer";
@@ -29,7 +29,6 @@ function escapeHtml(value: string): string {
 function normalisePrivateKey(rawValue: string): string {
   let value = rawValue.trim();
 
-  // Accept either the private_key value itself or a service-account JSON object.
   if (value.startsWith("{")) {
     try {
       const parsed: unknown = JSON.parse(value);
@@ -42,7 +41,7 @@ function normalisePrivateKey(rawValue: string): string {
         value = parsed.private_key;
       }
     } catch {
-      // Continue with the original value; the format check below will reject it safely.
+      // The format check below rejects invalid values safely.
     }
   }
 
@@ -87,6 +86,74 @@ function getDatabase() {
   }
 }
 
+async function sendEnquiryNotification(
+  enquiry: Enquiry,
+  enquiryId: string,
+  gmailUser: string,
+  gmailPassword: string,
+  recipient: string
+) {
+  const transporter = nodemailer.createTransport({
+    host: "smtp.gmail.com",
+    port: 465,
+    secure: true,
+    auth: { user: gmailUser, pass: gmailPassword },
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000
+  });
+
+  const safe = {
+    fullName: escapeHtml(enquiry.fullName),
+    email: escapeHtml(enquiry.email),
+    enquiryType: escapeHtml(enquiry.enquiryType),
+    organisation: escapeHtml(enquiry.organisation || "Not provided"),
+    subject: escapeHtml(enquiry.subject),
+    message: escapeHtml(enquiry.message).replace(/\n/g, "<br>")
+  };
+
+  const textBody = [
+    "A new Modupath enquiry has been submitted.",
+    "",
+    "Reference: " + enquiryId,
+    "Name: " + enquiry.fullName,
+    "Email: " + enquiry.email,
+    "Enquiry type: " + enquiry.enquiryType,
+    "School / organisation: " + (enquiry.organisation || "Not provided"),
+    "Subject: " + enquiry.subject,
+    "",
+    "Message:",
+    enquiry.message
+  ].join("\n");
+
+  const htmlBody =
+    '<div style="font-family:Arial,sans-serif;color:#182438;line-height:1.6;max-width:680px">' +
+    '<h2 style="color:#0b1e3b">New Modupath enquiry</h2>' +
+    '<p>A new enquiry has been submitted through the Modupath website.</p>' +
+    '<table cellpadding="8" cellspacing="0" style="border-collapse:collapse;width:100%">' +
+    '<tr><td><b>Reference</b></td><td>' + escapeHtml(enquiryId) + '</td></tr>' +
+    '<tr><td><b>Full name</b></td><td>' + safe.fullName + '</td></tr>' +
+    '<tr><td><b>Email</b></td><td>' + safe.email + '</td></tr>' +
+    '<tr><td><b>Enquiry type</b></td><td>' + safe.enquiryType + '</td></tr>' +
+    '<tr><td><b>School / organisation</b></td><td>' + safe.organisation + '</td></tr>' +
+    '<tr><td><b>Subject</b></td><td>' + safe.subject + '</td></tr>' +
+    '</table><h3>Message</h3><p>' + safe.message + '</p>' +
+    '<p style="color:#637087;font-size:12px">Reply directly to this email to respond to the sender.</p></div>';
+
+  try {
+    await transporter.sendMail({
+      from: { name: "Modupath Enquiries", address: gmailUser },
+      to: recipient,
+      replyTo: enquiry.email,
+      subject: "New Modupath enquiry: " + enquiry.subject,
+      text: textBody,
+      html: htmlBody
+    });
+  } finally {
+    transporter.close();
+  }
+}
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
@@ -105,7 +172,7 @@ export async function POST(request: NextRequest) {
       message: clean(body.message, 5000)
     };
 
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const emailPattern = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
     const problems: string[] = [];
 
     if (!enquiry.fullName) problems.push("enter your full name");
@@ -121,6 +188,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Save first. The visitor receives confirmation as soon as Firestore confirms the write.
     const db = getDatabase();
     const doc = await db.collection("enquiries").add({
       ...enquiry,
@@ -129,74 +197,40 @@ export async function POST(request: NextRequest) {
       source: "modupath-public-website"
     });
 
-    let notificationSent = false;
     const gmailUser = process.env.GMAIL_USER;
     const gmailPassword = process.env.GMAIL_APP_PASSWORD;
     const recipient = process.env.ENQUIRY_RECIPIENT || "rmofeoluwa@gmail.com";
+    const notificationQueued = Boolean(gmailUser && gmailPassword);
 
-    if (gmailUser && gmailPassword) {
-      try {
-        const transporter = nodemailer.createTransport({
-          host: "smtp.gmail.com",
-          port: 465,
-          secure: true,
-          auth: { user: gmailUser, pass: gmailPassword }
-        });
-
-        const safe = {
-          fullName: escapeHtml(enquiry.fullName),
-          email: escapeHtml(enquiry.email),
-          enquiryType: escapeHtml(enquiry.enquiryType),
-          organisation: escapeHtml(enquiry.organisation || "Not provided"),
-          subject: escapeHtml(enquiry.subject),
-          message: escapeHtml(enquiry.message).replace(/\n/g, "<br>")
-        };
-
-        const textBody = [
-          "A new Modupath enquiry has been submitted.",
-          "",
-          "Reference: " + doc.id,
-          "Name: " + enquiry.fullName,
-          "Email: " + enquiry.email,
-          "Enquiry type: " + enquiry.enquiryType,
-          "School / organisation: " + (enquiry.organisation || "Not provided"),
-          "Subject: " + enquiry.subject,
-          "",
-          "Message:",
-          enquiry.message
-        ].join("\n");
-
-        const htmlBody =
-          '<div style="font-family:Arial,sans-serif;color:#182438;line-height:1.6;max-width:680px">' +
-          '<h2 style="color:#0b1e3b">New Modupath enquiry</h2>' +
-          '<p>A new enquiry has been submitted through the Modupath website.</p>' +
-          '<table cellpadding="8" cellspacing="0" style="border-collapse:collapse;width:100%">' +
-          '<tr><td><b>Reference</b></td><td>' + escapeHtml(doc.id) + '</td></tr>' +
-          '<tr><td><b>Full name</b></td><td>' + safe.fullName + '</td></tr>' +
-          '<tr><td><b>Email</b></td><td>' + safe.email + '</td></tr>' +
-          '<tr><td><b>Enquiry type</b></td><td>' + safe.enquiryType + '</td></tr>' +
-          '<tr><td><b>School / organisation</b></td><td>' + safe.organisation + '</td></tr>' +
-          '<tr><td><b>Subject</b></td><td>' + safe.subject + '</td></tr>' +
-          '</table><h3>Message</h3><p>' + safe.message + '</p>' +
-          '<p style="color:#637087;font-size:12px">Reply directly to this email to respond to the sender.</p></div>';
-
-        await transporter.sendMail({
-          from: { name: "Modupath Enquiries", address: gmailUser },
-          to: recipient,
-          replyTo: enquiry.email,
-          subject: "New Modupath enquiry: " + enquiry.subject,
-          text: textBody,
-          html: htmlBody
-        });
-        notificationSent = true;
-      } catch (mailError) {
-        console.error("Modupath notification email failed:", mailError instanceof Error ? mailError.message : "Unknown email error");
-      }
+    // Next.js after() keeps the email task alive after the response is sent on supported hosts.
+    if (notificationQueued && gmailUser && gmailPassword) {
+      after(async () => {
+        try {
+          await sendEnquiryNotification(
+            enquiry,
+            doc.id,
+            gmailUser,
+            gmailPassword,
+            recipient
+          );
+        } catch (mailError) {
+          console.error(
+            "Modupath notification email failed:",
+            mailError instanceof Error ? mailError.message : "Unknown email error"
+          );
+        }
+      });
     }
 
-    return NextResponse.json({ ok: true, enquiryId: doc.id, notificationSent }, { status: 201 });
+    return NextResponse.json(
+      { ok: true, enquiryId: doc.id, notificationQueued },
+      { status: 201 }
+    );
   } catch (error) {
-    console.error("Modupath enquiry API error:", error instanceof Error ? error.message : "Unknown error");
+    console.error(
+      "Modupath enquiry API error:",
+      error instanceof Error ? error.message : "Unknown error"
+    );
     return NextResponse.json(
       { error: "We could not save your enquiry just now. Please try again later or email rmofeoluwa@gmail.com." },
       { status: 503 }
