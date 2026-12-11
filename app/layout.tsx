@@ -56,7 +56,7 @@ const navItems = [
 function BrandMark() {
   return (
     <Link href="/" className="brand" aria-label="Modupath home">
-      <img src="/logo.svg" width="52" height="52" alt="" className="brand-mark" />
+      <img src="/images/modupath-crest.webp" width="76" height="62" alt="Official Modupath crest" className="brand-mark" />
       <span className="brand-copy">
         <strong>MODUPATH</strong>
         <small>Your Pathway to Excellence</small>
