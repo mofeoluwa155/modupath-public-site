@@ -433,3 +433,25 @@ main { min-width: 0; animation: page-enter .42s ease-out both; }
 .split-panel-content .photo-credit {
   margin-top: 18px;
 }
+
+
+/* Enquiry form validation and confirmation states */
+.field .field-error {
+  color: #b42318;
+  font-weight: 700;
+}
+.field input[aria-invalid="true"],
+.field select[aria-invalid="true"],
+.field textarea[aria-invalid="true"] {
+  border-color: #b42318;
+}
+.enquiry-reference {
+  display: inline-block;
+  margin: 8px 0 0;
+  padding: 9px 12px;
+  border: 1px solid #b9d7c5;
+  border-radius: 8px;
+  background: #f1faf4;
+  color: #175c39;
+  overflow-wrap: anywhere;
+}
