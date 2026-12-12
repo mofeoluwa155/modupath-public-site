@@ -172,11 +172,15 @@ export async function POST(request: NextRequest) {
       message: clean(body.message, 5000)
     };
 
+    const confirmationEmail = clean(body.confirmEmail, 254);
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const problems: string[] = [];
 
     if (!enquiry.fullName) problems.push("enter your full name");
     if (!emailPattern.test(enquiry.email)) problems.push("enter a valid email address");
+    if (!confirmationEmail || enquiry.email.toLowerCase() !== confirmationEmail.toLowerCase()) {
+      problems.push("make sure both email addresses match");
+    }
     if (!allowedTypes.has(enquiry.enquiryType)) problems.push("select an enquiry type");
     if (!enquiry.subject) problems.push("enter a subject");
     if (!enquiry.message) problems.push("write a message");
