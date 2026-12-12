@@ -43,7 +43,7 @@ export default function PrivacyPage() {
         <p>We do not sell personal information or share it with advertisers.</p>
 
         <h2>6. How long do we keep it?</h2>
-        <p>Enquiry records are scheduled for automatic deletion once they are 30 days old. The scheduled cleanup runs daily, so deletion may occur up to approximately 24 hours after the 30-day point. Copies of notification emails may also remain in the Modupath inbox until they are deleted.</p>
+        <p>Enquiry records are scheduled for automatic deletion once they are 30 days old. The scheduled cleanup runs daily, so deletion may occur up to approximately 25 hours after the 30-day point. Copies of notification emails may also remain in the Modupath inbox until they are deleted.</p>
         <p>Rate-limit records contain a keyed digest of a random browser identifier. They are marked to expire 48 hours after the 24-hour rate-limit window ends and are cleared during later form submissions.</p>
 
         <h2>7. Your data protection rights</h2>
