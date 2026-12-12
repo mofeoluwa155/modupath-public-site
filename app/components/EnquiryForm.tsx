@@ -1,16 +1,36 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { ChangeEvent, FormEvent, useState } from "react";
 
 type FormState = "idle" | "sending" | "success" | "error";
 
 export default function EnquiryForm() {
   const [status, setStatus] = useState<FormState>("idle");
   const [feedback, setFeedback] = useState("");
+  const [emailMismatch, setEmailMismatch] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
+    const emailInput = form.elements.namedItem("email") as HTMLInputElement | null;
+    const confirmEmailInput = form.elements.namedItem("confirmEmail") as HTMLInputElement | null;
+
+    if (!emailInput || !confirmEmailInput) return;
+
+    const emailsMatch =
+      emailInput.value.trim().toLowerCase() ===
+      confirmEmailInput.value.trim().toLowerCase();
+
+    if (!emailsMatch) {
+      confirmEmailInput.setCustomValidity("Email addresses do not match.");
+      setEmailMismatch(true);
+      confirmEmailInput.reportValidity();
+      confirmEmailInput.focus();
+      return;
+    }
+
+    confirmEmailInput.setCustomValidity("");
+    setEmailMismatch(false);
 
     setStatus("sending");
     setFeedback("");
@@ -52,6 +72,27 @@ export default function EnquiryForm() {
     }
   }
 
+  function handleEmailChange(event: ChangeEvent<HTMLInputElement>) {
+    clearFeedback();
+
+    const form = event.currentTarget.form;
+    if (!form) return;
+
+    const emailInput = form.elements.namedItem("email") as HTMLInputElement | null;
+    const confirmEmailInput = form.elements.namedItem("confirmEmail") as HTMLInputElement | null;
+    if (!emailInput || !confirmEmailInput) return;
+
+    const mismatch =
+      confirmEmailInput.value.length > 0 &&
+      emailInput.value.trim().toLowerCase() !==
+        confirmEmailInput.value.trim().toLowerCase();
+
+    confirmEmailInput.setCustomValidity(
+      mismatch ? "Email addresses do not match." : ""
+    );
+    setEmailMismatch(mismatch);
+  }
+
   function clearFeedback() {
     if (status === "error") {
       setStatus("idle");
@@ -68,7 +109,16 @@ export default function EnquiryForm() {
         </div>
         <div className="field">
           <label htmlFor="email">Email address *</label>
-          <input id="email" name="email" type="email" inputMode="email" autoComplete="email" maxLength={254} required onChange={clearFeedback} />
+          <input id="email" name="email" type="email" inputMode="email" autoComplete="email" maxLength={254} required onChange={handleEmailChange} />
+        </div>
+        <div className="field">
+          <label htmlFor="confirmEmail">Confirm email address *</label>
+          <input id="confirmEmail" name="confirmEmail" type="email" inputMode="email" autoComplete="off" maxLength={254} required onChange={handleEmailChange} aria-describedby={emailMismatch ? "email-mismatch" : undefined} />
+          {emailMismatch && (
+            <span id="email-mismatch" className="form-help" role="alert">
+              Email addresses do not match. Please check and try again.
+            </span>
+          )}
         </div>
         <div className="field">
           <label htmlFor="enquiryType">Enquiry type *</label>
