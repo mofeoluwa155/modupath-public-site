@@ -1,4 +1,4 @@
-import { createHmac } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
 import { NextRequest, NextResponse, after } from "next/server";
 import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
@@ -34,14 +34,16 @@ const allowedReferralSources = new Set([
 ]);
 
 const RATE_LIMIT_MAX = 15;
-const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
+const RATE_LIMIT_WINDOW_MS = 24 * 60 * 60 * 1000;
+const BROWSER_ID_COOKIE = "modupath_browser_id";
+const BROWSER_ID_PATTERN = /^[a-f0-9]{64}$/i;
 const RATE_LIMIT_RECORD_TTL_MS = 48 * 60 * 60 * 1000;
 
 class RateLimitError extends Error {
   retryAfterSeconds: number;
 
   constructor(retryAfterSeconds: number) {
-    super("Too many enquiries have been sent from this connection. Please try again later.");
+    super("You have reached the enquiry limit for this browser. Please try again after the 24-hour limit resets.");
     this.name = "RateLimitError";
     this.retryAfterSeconds = retryAfterSeconds;
   }
@@ -119,32 +121,26 @@ function getDatabase() {
 
 async function enforceRateLimit(
   db: ReturnType<typeof getFirestore>,
-  request: NextRequest
+  browserId: string
 ) {
-  // Vercel supplies the client address through these proxy headers.
-  const clientIp =
-    request.headers.get("x-real-ip")?.trim() ||
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-
-  // Do not group all users into one shared limit if a local/dev proxy has no IP header.
-  if (!clientIp) return;
-
   const signingKey = process.env.FIREBASE_PRIVATE_KEY;
   if (!signingKey) throw new Error("Rate-limit signing key is not configured.");
 
-  // Store a keyed digest, never the raw IP address.
-  const ipDigest = createHmac("sha256", signingKey).update(clientIp).digest("hex");
+  // Store only a keyed digest of the random, first-party browser identifier.
+  const browserDigest = createHmac("sha256", signingKey).update(browserId).digest("hex");
   const now = Date.now();
-  const windowStart = Math.floor(now / RATE_LIMIT_WINDOW_MS) * RATE_LIMIT_WINDOW_MS;
-  const rateLimitRef = db.collection("enquiryRateLimits").doc(ipDigest + "_" + windowStart);
+  const rateLimitRef = db.collection("enquiryRateLimits").doc(browserDigest);
 
   await db.runTransaction(async (transaction) => {
     const snapshot = await transaction.get(rateLimitRef);
-    const currentCount = snapshot.exists
-      ? Number(snapshot.data()?.count ?? 0)
+    const data = snapshot.exists ? snapshot.data() : undefined;
+    const windowStart = data?.windowStartedAt?.toMillis
+      ? data.windowStartedAt.toMillis()
       : 0;
+    const currentCount = Number(data?.count ?? 0);
+    const windowExpired = !snapshot.exists || now >= windowStart + RATE_LIMIT_WINDOW_MS;
 
-    if (currentCount >= RATE_LIMIT_MAX) {
+    if (!windowExpired && currentCount >= RATE_LIMIT_MAX) {
       const retryAfter = Math.max(
         1,
         Math.ceil((windowStart + RATE_LIMIT_WINDOW_MS - now) / 1000)
@@ -152,9 +148,11 @@ async function enforceRateLimit(
       throw new RateLimitError(retryAfter);
     }
 
+    const nextWindowStart = windowExpired ? now : windowStart;
     transaction.set(rateLimitRef, {
-      count: currentCount + 1,
-      expiresAt: new Date(windowStart + RATE_LIMIT_WINDOW_MS + RATE_LIMIT_RECORD_TTL_MS),
+      count: windowExpired ? 1 : currentCount + 1,
+      windowStartedAt: new Date(nextWindowStart),
+      expiresAt: new Date(nextWindowStart + RATE_LIMIT_WINDOW_MS + RATE_LIMIT_RECORD_TTL_MS),
       updatedAt: FieldValue.serverTimestamp()
     });
   });
@@ -258,6 +256,9 @@ async function sendEnquiryNotification(
 }
 
 export async function POST(request: NextRequest) {
+  let browserId: string | undefined;
+  let issueBrowserCookie = false;
+
   try {
     const body = await request.json();
 
@@ -308,8 +309,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const suppliedBrowserId = request.cookies.get(BROWSER_ID_COOKIE)?.value || "";
+    if (BROWSER_ID_PATTERN.test(suppliedBrowserId)) {
+      browserId = suppliedBrowserId;
+    } else {
+      browserId = randomBytes(32).toString("hex");
+      issueBrowserCookie = true;
+    }
+
     const db = getDatabase();
-    await enforceRateLimit(db, request);
+    await enforceRateLimit(db, browserId);
 
     // Save first. The visitor receives confirmation as soon as Firestore confirms the write.
     const doc = await db.collection("enquiries").add({
@@ -344,19 +353,39 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    return NextResponse.json(
+    const response = NextResponse.json(
       { ok: true, enquiryId: doc.id, notificationQueued },
       { status: 201 }
     );
+    if (issueBrowserCookie && browserId) {
+      response.cookies.set(BROWSER_ID_COOKIE, browserId, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+        maxAge: 365 * 24 * 60 * 60
+      });
+    }
+    return response;
   } catch (error) {
     if (error instanceof RateLimitError) {
-      return NextResponse.json(
+      const response = NextResponse.json(
         { error: error.message },
         {
           status: 429,
           headers: { "Retry-After": String(error.retryAfterSeconds) }
         }
       );
+      if (issueBrowserCookie && browserId) {
+        response.cookies.set(BROWSER_ID_COOKIE, browserId, {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === "production",
+          sameSite: "lax",
+          path: "/",
+          maxAge: 365 * 24 * 60 * 60
+        });
+      }
+      return response;
     }
 
     console.error(
