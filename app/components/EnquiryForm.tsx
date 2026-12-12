@@ -8,6 +8,8 @@ export default function EnquiryForm() {
   const [status, setStatus] = useState<FormState>("idle");
   const [feedback, setFeedback] = useState("");
   const [emailMismatch, setEmailMismatch] = useState(false);
+  const [enquiryType, setEnquiryType] = useState("");
+  const [confirmationReference, setConfirmationReference] = useState("");
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -31,9 +33,9 @@ export default function EnquiryForm() {
 
     confirmEmailInput.setCustomValidity("");
     setEmailMismatch(false);
-
     setStatus("sending");
     setFeedback("");
+    setConfirmationReference("");
 
     const formData = new FormData(form);
     const payload = Object.fromEntries(formData.entries());
@@ -57,11 +59,14 @@ export default function EnquiryForm() {
 
       setStatus("success");
       setFeedback(
-        result.notificationQueued === false
-          ? "Your enquiry has been saved, but email notifications are not configured at the moment. Your message has not been lost."
-          : "Thank you. Your enquiry has been received successfully. An email notification is being processed."
+        "Thank you. Your enquiry has been received. We will use the email address you provided to respond."
       );
+      if (typeof result.enquiryId === "string") {
+        setConfirmationReference(result.enquiryId);
+      }
       form.reset();
+      setEnquiryType("");
+      setEmailMismatch(false);
     } catch (error) {
       setStatus("error");
       setFeedback(
@@ -69,6 +74,18 @@ export default function EnquiryForm() {
           ? error.message
           : "Something went wrong. Please try again."
       );
+    }
+  }
+
+  function clearFeedback() {
+    if (status === "error") {
+      setStatus("idle");
+      setFeedback("");
+    }
+    if (status === "success") {
+      setStatus("idle");
+      setFeedback("");
+      setConfirmationReference("");
     }
   }
 
@@ -93,11 +110,9 @@ export default function EnquiryForm() {
     setEmailMismatch(mismatch);
   }
 
-  function clearFeedback() {
-    if (status === "error") {
-      setStatus("idle");
-      setFeedback("");
-    }
+  function handleEnquiryTypeChange(event: ChangeEvent<HTMLSelectElement>) {
+    clearFeedback();
+    setEnquiryType(event.currentTarget.value);
   }
 
   return (
@@ -105,24 +120,68 @@ export default function EnquiryForm() {
       <div className="form-grid">
         <div className="field">
           <label htmlFor="fullName">Full name *</label>
-          <input id="fullName" name="fullName" autoComplete="name" maxLength={100} required onChange={clearFeedback} />
+          <input
+            id="fullName"
+            name="fullName"
+            autoComplete="name"
+            maxLength={100}
+            required
+            onChange={clearFeedback}
+          />
         </div>
+
         <div className="field">
           <label htmlFor="email">Email address *</label>
-          <input id="email" name="email" type="email" inputMode="email" autoComplete="email" maxLength={254} required onChange={handleEmailChange} />
+          <input
+            id="email"
+            name="email"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            maxLength={254}
+            required
+            aria-describedby="email-help"
+            onChange={handleEmailChange}
+          />
+          <span id="email-help" className="form-help">
+            Use an email address you can access.
+          </span>
         </div>
+
         <div className="field">
           <label htmlFor="confirmEmail">Confirm email address *</label>
-          <input id="confirmEmail" name="confirmEmail" type="email" inputMode="email" autoComplete="off" maxLength={254} required onChange={handleEmailChange} aria-describedby={emailMismatch ? "email-mismatch" : undefined} />
-          {emailMismatch && (
-            <span id="email-mismatch" className="form-help" role="alert">
+          <input
+            id="confirmEmail"
+            name="confirmEmail"
+            type="email"
+            inputMode="email"
+            autoComplete="off"
+            maxLength={254}
+            required
+            aria-invalid={emailMismatch}
+            aria-describedby={emailMismatch ? "email-mismatch" : "confirm-email-help"}
+            onChange={handleEmailChange}
+          />
+          {emailMismatch ? (
+            <span id="email-mismatch" className="form-help field-error" role="alert">
               Email addresses do not match. Please check and try again.
+            </span>
+          ) : (
+            <span id="confirm-email-help" className="form-help">
+              Enter the same email address again.
             </span>
           )}
         </div>
+
         <div className="field">
           <label htmlFor="enquiryType">Enquiry type *</label>
-          <select id="enquiryType" name="enquiryType" defaultValue="" required onChange={clearFeedback}>
+          <select
+            id="enquiryType"
+            name="enquiryType"
+            value={enquiryType}
+            required
+            onChange={handleEnquiryTypeChange}
+          >
             <option value="" disabled>Select one</option>
             <option value="School">School</option>
             <option value="Parent">Parent</option>
@@ -130,18 +189,92 @@ export default function EnquiryForm() {
             <option value="Other">Other</option>
           </select>
         </div>
+
+        {enquiryType === "School" && (
+          <>
+            <div className="field">
+              <label htmlFor="organisation">School name *</label>
+              <input
+                id="organisation"
+                name="organisation"
+                maxLength={150}
+                autoComplete="organization"
+                required
+                onChange={clearFeedback}
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="schoolRole">Your position *</label>
+              <select
+                id="schoolRole"
+                name="schoolRole"
+                defaultValue=""
+                required
+                onChange={clearFeedback}
+              >
+                <option value="" disabled>Select your position</option>
+                <option value="Teacher">Teacher</option>
+                <option value="Headteacher">Headteacher</option>
+                <option value="School Administrator">School Administrator</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div className="field full">
+              <label htmlFor="localAuthority">Local authority (optional)</label>
+              <input
+                id="localAuthority"
+                name="localAuthority"
+                maxLength={100}
+                placeholder="For example, Glasgow City Council"
+                onChange={clearFeedback}
+              />
+            </div>
+          </>
+        )}
+
         <div className="field">
-          <label htmlFor="organisation">School / organisation</label>
-          <input id="organisation" name="organisation" maxLength={150} onChange={clearFeedback} />
+          <label htmlFor="referralSource">How did you hear about Modupath?</label>
+          <select
+            id="referralSource"
+            name="referralSource"
+            defaultValue=""
+            onChange={clearFeedback}
+          >
+            <option value="">Select an option (optional)</option>
+            <option value="Google Search">Google Search</option>
+            <option value="Social media">Social media</option>
+            <option value="School recommendation">School recommendation</option>
+            <option value="Word of mouth">Word of mouth</option>
+            <option value="Other">Other</option>
+          </select>
         </div>
+
         <div className="field full">
           <label htmlFor="subject">Subject *</label>
-          <input id="subject" name="subject" maxLength={150} required onChange={clearFeedback} />
+          <input
+            id="subject"
+            name="subject"
+            maxLength={150}
+            required
+            onChange={clearFeedback}
+          />
         </div>
+
         <div className="field full">
           <label htmlFor="message">Message *</label>
-          <textarea id="message" name="message" maxLength={5000} required onChange={clearFeedback} />
-          <span className="form-help">Tell us what you would like help with. Please do not include passwords or sensitive personal information.</span>
+          <textarea
+            id="message"
+            name="message"
+            maxLength={5000}
+            required
+            aria-describedby="message-help"
+            onChange={clearFeedback}
+          />
+          <span id="message-help" className="form-help">
+            Tell us what you would like help with. Please do not include passwords or sensitive personal information.
+          </span>
         </div>
       </div>
 
@@ -155,11 +288,22 @@ export default function EnquiryForm() {
           {status === "sending" ? "Sending…" : "Send enquiry"}
         </button>
         {feedback && (
-          <p className={"form-status " + (status === "error" ? "error" : status === "success" ? "success" : "")} role="status" aria-live="polite">
-            {feedback}
-          </p>
+          <div
+            className={"form-status " + (status === "error" ? "error" : status === "success" ? "success" : "")}
+            role={status === "error" ? "alert" : "status"}
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            <p>{feedback}</p>
+            {confirmationReference && (
+              <p className="enquiry-reference">
+                Enquiry reference: <strong>{confirmationReference}</strong>
+              </p>
+            )}
+          </div>
         )}
       </div>
+
       <p className="privacy-copy">
         By submitting this form, you agree that Modupath may use these details to respond to your enquiry.
         Read the <a href="/privacy"><u>Privacy notice</u></a> for more information. Students should ask a parent, guardian or teacher before submitting an enquiry.
