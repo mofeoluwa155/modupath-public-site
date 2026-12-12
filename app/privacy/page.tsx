@@ -23,13 +23,15 @@ export default function PrivacyPage() {
         <p>Modupath is responsible for the personal information collected through this website. For privacy questions or requests, contact us at <a href="mailto:rmofeoluwa@gmail.com"><u>rmofeoluwa@gmail.com</u></a>.</p>
 
         <h2>2. What information do we collect?</h2>
-        <p>When you use the enquiry form, we collect your full name, email address, enquiry type, subject and message. You may also provide the name of your school or organisation. The school or organisation field is optional.</p>
+        <p>When you use the enquiry form, we collect your full name, email address, enquiry type, subject and message. We ask you to enter your email address twice to help identify typing mistakes; the confirmation entry is checked but is not stored as a separate field.</p>
+        <p>If you select School, we also ask for your school name and position. You may optionally provide your local authority. You may also optionally tell us how you heard about Modupath.</p>
+        <p>To help prevent automated or excessive submissions, our server may use the connection IP address to create a keyed, one-way digest and count recent submissions. The raw IP address is not added to your enquiry record or email. These rate-limit records are marked for expiry after 48 hours, and expired records are cleared during later form submissions.</p>
         <p>Our website host may also process technical information needed to deliver and protect the website, such as your IP address, browser or device details, the pages requested and the time of the request.</p>
         <p>Please do not submit passwords, payment details, health information or other sensitive personal information through the enquiry form.</p>
 
         <h2>3. Why do we use this information?</h2>
-        <p>We use enquiry details to understand your question, respond to you, follow up where necessary and manage discussions with parents, learners, teachers and schools. We use the information for these purposes only and do not use enquiry details for advertising or unrelated marketing.</p>
-        <p>Our lawful basis for handling ordinary enquiries is legitimate interests: communicating with people who contact Modupath and managing those requests. Our interest is to answer questions and provide information about the learning and assessment services being discussed.</p>
+        <p>We use enquiry details to understand your question, respond to you, follow up where necessary and manage discussions with parents, learners, teachers and schools. We use the referral-source answer to understand how people find Modupath. We use the rate-limit digest only to reduce spam and excessive submissions.</p>
+        <p>Our lawful basis for handling ordinary enquiries is legitimate interests: communicating with people who contact Modupath and managing those requests. Our interest is to answer questions and provide information about the learning and assessment services being discussed. We use technical rate-limiting information for website security and abuse prevention.</p>
 
         <h2>4. Where is information stored and who provides the website services?</h2>
         <p>The website is hosted by Vercel. Enquiry records are stored in Google Firebase Cloud Firestore, with the database configured in the London region. The website can also send an email notification about an enquiry to the Modupath contact inbox using Google email services.</p>
@@ -41,7 +43,8 @@ export default function PrivacyPage() {
         <p>We do not sell personal information or share it with advertisers.</p>
 
         <h2>6. How long do we keep it?</h2>
-        <p>We keep enquiry information only while it is reasonably needed to respond, follow up and manage any related arrangement. We review records and arrange deletion when they are no longer needed or when a valid deletion request applies. Database records are currently removed manually; an automatic expiry timer is not configured. Copies of notification emails may also remain in the Modupath inbox until they are deleted.</p>
+        <p>We keep enquiry information only while it is reasonably needed to respond, follow up and manage any related arrangement. We review records and arrange deletion when they are no longer needed or when a valid deletion request applies. Enquiry database records are currently removed manually. Copies of notification emails may also remain in the Modupath inbox until they are deleted.</p>
+        <p>Rate-limit records contain a keyed digest rather than a raw IP address. They are marked to expire after 48 hours, and expired records are cleared during later form submissions.</p>
 
         <h2>7. Your data protection rights</h2>
         <p>Depending on the circumstances, you can ask us for a copy of your information, ask us to correct it, ask us to delete it, ask us to limit how it is used, or object to its use. Some rights apply only in particular circumstances.</p>
@@ -57,7 +60,7 @@ export default function PrivacyPage() {
         <h2>10. Changes to this notice</h2>
         <p>We may update this notice when the website or the way enquiries are handled changes. The current version will always be published on this page.</p>
 
-        <p className="form-help">Last updated: 11 December 2026.</p>
+        <p className="form-help">Last updated: 12 December 2026.</p>
       </section>
     </>
   );
