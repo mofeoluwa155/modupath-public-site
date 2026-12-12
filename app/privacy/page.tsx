@@ -25,7 +25,7 @@ export default function PrivacyPage() {
         <h2>2. What information do we collect?</h2>
         <p>When you use the enquiry form, we collect your full name, email address, enquiry type, subject and message. We ask you to enter your email address twice to help identify typing mistakes; the confirmation entry is checked but is not stored as a separate field.</p>
         <p>If you select School, we also ask for your school name and position. You may optionally provide your local authority. You may also optionally tell us how you heard about Modupath.</p>
-        <p>To help prevent automated or excessive submissions, our server may use the connection IP address to create a keyed, one-way digest and count recent submissions. The raw IP address is not added to your enquiry record or email. These rate-limit records are marked for expiry after 48 hours, and expired records are cleared during later form submissions.</p>
+        <p>To help prevent automated or excessive submissions, this website creates a random identifier in a first-party browser cookie when a valid enquiry is submitted. The cookie is HTTP-only and is used only for enquiry rate limiting. We do not use device fingerprinting. A keyed digest of the identifier is stored in our database; the raw cookie value is not stored with the rate-limit record. The limit is 15 valid enquiries per browser in a 24-hour period. Temporary rate-limit records are marked for expiry 48 hours after the 24-hour window ends and are cleared during later form submissions.</p>
         <p>Our website host may also process technical information needed to deliver and protect the website, such as your IP address, browser or device details, the pages requested and the time of the request.</p>
         <p>Please do not submit passwords, payment details, health information or other sensitive personal information through the enquiry form.</p>
 
@@ -43,8 +43,8 @@ export default function PrivacyPage() {
         <p>We do not sell personal information or share it with advertisers.</p>
 
         <h2>6. How long do we keep it?</h2>
-        <p>We keep enquiry information only while it is reasonably needed to respond, follow up and manage any related arrangement. We review records and arrange deletion when they are no longer needed or when a valid deletion request applies. Enquiry database records are currently removed manually. Copies of notification emails may also remain in the Modupath inbox until they are deleted.</p>
-        <p>Rate-limit records contain a keyed digest rather than a raw IP address. They are marked to expire after 48 hours, and expired records are cleared during later form submissions.</p>
+        <p>Enquiry records are scheduled for automatic deletion once they are 30 days old. The scheduled cleanup runs daily, so deletion may occur up to approximately 24 hours after the 30-day point. Copies of notification emails may also remain in the Modupath inbox until they are deleted.</p>
+        <p>Rate-limit records contain a keyed digest of a random browser identifier. They are marked to expire 48 hours after the 24-hour rate-limit window ends and are cleared during later form submissions.</p>
 
         <h2>7. Your data protection rights</h2>
         <p>Depending on the circumstances, you can ask us for a copy of your information, ask us to correct it, ask us to delete it, ask us to limit how it is used, or object to its use. Some rights apply only in particular circumstances.</p>
