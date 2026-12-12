@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import { NextRequest, NextResponse, after } from "next/server";
 import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
@@ -10,11 +11,41 @@ type Enquiry = {
   email: string;
   enquiryType: string;
   organisation: string;
+  schoolRole: string;
+  localAuthority: string;
+  referralSource: string;
   subject: string;
   message: string;
 };
 
 const allowedTypes = new Set(["School", "Parent", "Student", "Other"]);
+const allowedSchoolRoles = new Set([
+  "Teacher",
+  "Headteacher",
+  "School Administrator",
+  "Other"
+]);
+const allowedReferralSources = new Set([
+  "Google Search",
+  "Social media",
+  "School recommendation",
+  "Word of mouth",
+  "Other"
+]);
+
+const RATE_LIMIT_MAX = 15;
+const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
+const RATE_LIMIT_RECORD_TTL_MS = 48 * 60 * 60 * 1000;
+
+class RateLimitError extends Error {
+  retryAfterSeconds: number;
+
+  constructor(retryAfterSeconds: number) {
+    super("Too many enquiries have been sent from this connection. Please try again later.");
+    this.name = "RateLimitError";
+    this.retryAfterSeconds = retryAfterSeconds;
+  }
+}
 
 function clean(value: unknown, max: number): string {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -86,6 +117,69 @@ function getDatabase() {
   }
 }
 
+async function enforceRateLimit(
+  db: ReturnType<typeof getFirestore>,
+  request: NextRequest
+) {
+  // Vercel supplies the client address through these proxy headers.
+  const clientIp =
+    request.headers.get("x-real-ip")?.trim() ||
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+
+  // Do not group all users into one shared limit if a local/dev proxy has no IP header.
+  if (!clientIp) return;
+
+  const signingKey = process.env.FIREBASE_PRIVATE_KEY;
+  if (!signingKey) throw new Error("Rate-limit signing key is not configured.");
+
+  // Store a keyed digest, never the raw IP address.
+  const ipDigest = createHmac("sha256", signingKey).update(clientIp).digest("hex");
+  const now = Date.now();
+  const windowStart = Math.floor(now / RATE_LIMIT_WINDOW_MS) * RATE_LIMIT_WINDOW_MS;
+  const rateLimitRef = db.collection("enquiryRateLimits").doc(ipDigest + "_" + windowStart);
+
+  await db.runTransaction(async (transaction) => {
+    const snapshot = await transaction.get(rateLimitRef);
+    const currentCount = snapshot.exists
+      ? Number(snapshot.data()?.count ?? 0)
+      : 0;
+
+    if (currentCount >= RATE_LIMIT_MAX) {
+      const retryAfter = Math.max(
+        1,
+        Math.ceil((windowStart + RATE_LIMIT_WINDOW_MS - now) / 1000)
+      );
+      throw new RateLimitError(retryAfter);
+    }
+
+    transaction.set(rateLimitRef, {
+      count: currentCount + 1,
+      expiresAt: new Date(windowStart + RATE_LIMIT_WINDOW_MS + RATE_LIMIT_RECORD_TTL_MS),
+      updatedAt: FieldValue.serverTimestamp()
+    });
+  });
+
+  // Opportunistically remove expired rate-limit records during normal form traffic.
+  try {
+    const expiredRecords = await db
+      .collection("enquiryRateLimits")
+      .where("expiresAt", "<=", new Date(now))
+      .limit(25)
+      .get();
+
+    if (!expiredRecords.empty) {
+      const batch = db.batch();
+      expiredRecords.docs.forEach((document) => batch.delete(document.ref));
+      await batch.commit();
+    }
+  } catch (cleanupError) {
+    console.warn(
+      "Modupath rate-limit cleanup did not complete:",
+      cleanupError instanceof Error ? cleanupError.message : "Unknown cleanup error"
+    );
+  }
+}
+
 async function sendEnquiryNotification(
   enquiry: Enquiry,
   enquiryId: string,
@@ -108,6 +202,9 @@ async function sendEnquiryNotification(
     email: escapeHtml(enquiry.email),
     enquiryType: escapeHtml(enquiry.enquiryType),
     organisation: escapeHtml(enquiry.organisation || "Not provided"),
+    schoolRole: escapeHtml(enquiry.schoolRole || "Not provided"),
+    localAuthority: escapeHtml(enquiry.localAuthority || "Not provided"),
+    referralSource: escapeHtml(enquiry.referralSource || "Not provided"),
     subject: escapeHtml(enquiry.subject),
     message: escapeHtml(enquiry.message).replace(/\n/g, "<br>")
   };
@@ -119,7 +216,10 @@ async function sendEnquiryNotification(
     "Name: " + enquiry.fullName,
     "Email: " + enquiry.email,
     "Enquiry type: " + enquiry.enquiryType,
-    "School / organisation: " + (enquiry.organisation || "Not provided"),
+    "School name: " + (enquiry.organisation || "Not provided"),
+    "Position: " + (enquiry.schoolRole || "Not provided"),
+    "Local authority: " + (enquiry.localAuthority || "Not provided"),
+    "How they heard about Modupath: " + (enquiry.referralSource || "Not provided"),
     "Subject: " + enquiry.subject,
     "",
     "Message:",
@@ -135,7 +235,10 @@ async function sendEnquiryNotification(
     '<tr><td><b>Full name</b></td><td>' + safe.fullName + '</td></tr>' +
     '<tr><td><b>Email</b></td><td>' + safe.email + '</td></tr>' +
     '<tr><td><b>Enquiry type</b></td><td>' + safe.enquiryType + '</td></tr>' +
-    '<tr><td><b>School / organisation</b></td><td>' + safe.organisation + '</td></tr>' +
+    '<tr><td><b>School name</b></td><td>' + safe.organisation + '</td></tr>' +
+    '<tr><td><b>Position</b></td><td>' + safe.schoolRole + '</td></tr>' +
+    '<tr><td><b>Local authority</b></td><td>' + safe.localAuthority + '</td></tr>' +
+    '<tr><td><b>How they heard about Modupath</b></td><td>' + safe.referralSource + '</td></tr>' +
     '<tr><td><b>Subject</b></td><td>' + safe.subject + '</td></tr>' +
     '</table><h3>Message</h3><p>' + safe.message + '</p>' +
     '<p style="color:#637087;font-size:12px">Reply directly to this email to respond to the sender.</p></div>';
@@ -163,11 +266,17 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ ok: true });
     }
 
+    const enquiryType = clean(body.enquiryType, 30);
+    const isSchoolEnquiry = enquiryType === "School";
+
     const enquiry: Enquiry = {
       fullName: clean(body.fullName, 100),
       email: clean(body.email, 254),
-      enquiryType: clean(body.enquiryType, 30),
-      organisation: clean(body.organisation, 150),
+      enquiryType,
+      organisation: isSchoolEnquiry ? clean(body.organisation, 150) : "",
+      schoolRole: isSchoolEnquiry ? clean(body.schoolRole, 50) : "",
+      localAuthority: isSchoolEnquiry ? clean(body.localAuthority, 100) : "",
+      referralSource: clean(body.referralSource, 40),
       subject: clean(body.subject, 150),
       message: clean(body.message, 5000)
     };
@@ -182,6 +291,13 @@ export async function POST(request: NextRequest) {
       problems.push("make sure both email addresses match");
     }
     if (!allowedTypes.has(enquiry.enquiryType)) problems.push("select an enquiry type");
+    if (isSchoolEnquiry && !enquiry.organisation) problems.push("enter your school name");
+    if (isSchoolEnquiry && !allowedSchoolRoles.has(enquiry.schoolRole)) {
+      problems.push("select your position at the school");
+    }
+    if (enquiry.referralSource && !allowedReferralSources.has(enquiry.referralSource)) {
+      problems.push("select a valid referral source");
+    }
     if (!enquiry.subject) problems.push("enter a subject");
     if (!enquiry.message) problems.push("write a message");
 
@@ -192,8 +308,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Save first. The visitor receives confirmation as soon as Firestore confirms the write.
     const db = getDatabase();
+    await enforceRateLimit(db, request);
+
+    // Save first. The visitor receives confirmation as soon as Firestore confirms the write.
     const doc = await db.collection("enquiries").add({
       ...enquiry,
       status: "new",
@@ -231,6 +349,16 @@ export async function POST(request: NextRequest) {
       { status: 201 }
     );
   } catch (error) {
+    if (error instanceof RateLimitError) {
+      return NextResponse.json(
+        { error: error.message },
+        {
+          status: 429,
+          headers: { "Retry-After": String(error.retryAfterSeconds) }
+        }
+      );
+    }
+
     console.error(
       "Modupath enquiry API error:",
       error instanceof Error ? error.message : "Unknown error"
