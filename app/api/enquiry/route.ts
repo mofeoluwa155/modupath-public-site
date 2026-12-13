@@ -206,7 +206,7 @@ export async function POST(request: NextRequest) {
     const recipient = (process.env.ENQUIRY_RECIPIENT || "enquires.modupath@gmail.com").trim();
 
     if (!gmailUser || !gmailPassword) {
-      await doc.ref.update({
+      await doc.update({
         notificationStatus: "not_configured",
         notificationUpdatedAt: FieldValue.serverTimestamp()
       });
@@ -225,7 +225,7 @@ export async function POST(request: NextRequest) {
         recipient
       );
 
-      await doc.ref.update({
+      await doc.update({
         notificationStatus: "accepted_by_gmail",
         notificationUpdatedAt: FieldValue.serverTimestamp()
       });
@@ -240,7 +240,7 @@ export async function POST(request: NextRequest) {
         mailError instanceof Error ? mailError.message : "Unknown email error"
       );
 
-      await doc.ref.update({
+      await doc.update({
         notificationStatus: "failed",
         notificationUpdatedAt: FieldValue.serverTimestamp()
       }).catch((updateError: unknown) => {
