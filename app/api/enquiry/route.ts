@@ -199,7 +199,7 @@ export async function POST(request: NextRequest) {
 
     const gmailUser = process.env.GMAIL_USER;
     const gmailPassword = process.env.GMAIL_APP_PASSWORD;
-    const recipient = process.env.ENQUIRY_RECIPIENT || "rmofeoluwa@gmail.com";
+    const recipient = process.env.ENQUIRY_RECIPIENT || "enquires.modupath@gmail.com";
     const notificationQueued = Boolean(gmailUser && gmailPassword);
 
     // Next.js after() keeps the email task alive after the response is sent on supported hosts.
@@ -232,7 +232,7 @@ export async function POST(request: NextRequest) {
       error instanceof Error ? error.message : "Unknown error"
     );
     return NextResponse.json(
-      { error: "We could not save your enquiry just now. Please try again later or email rmofeoluwa@gmail.com." },
+      { error: "We could not save your enquiry just now. Please try again later or email enquires.modupath@gmail.com." },
       { status: 503 }
     );
   }
