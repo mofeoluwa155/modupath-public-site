@@ -84,7 +84,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     url: siteUrl,
     description:
       "An education initiative focused on structured learning and school-based assessment support for Scotland's S1–S6 stages.",
-    email: "rmofeoluwa@gmail.com"
+    email: "enquires.modupath@gmail.com"
   };
 
   return (
@@ -131,7 +131,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <h2>Information</h2>
               <Link href="/about">About Modupath</Link>
               <Link href="/privacy">Privacy notice</Link>
-              <a href="mailto:rmofeoluwa@gmail.com">Email Modupath</a>
+              <a href="mailto:enquires.modupath@gmail.com">Email Modupath</a>
             </div>
           </div>
           <div className="container footer-bottom">
