@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "S1–S6 Learning Resources and Assessment Support in Scotland",
-  description: "Online learning pathways, original teaching resources and school-based assessment support for Scotland’s S1–S6 school stages."
+  description: "Online learning pathways, original teaching resources and school-based assessment support for Scotland’s S1–S6 school stages.",
   alternates: { canonical: "/" }
 };
 
