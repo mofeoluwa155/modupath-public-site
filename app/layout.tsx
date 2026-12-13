@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import MobileMenu from "./components/MobileMenu";
 import "./globals.css";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://modupath-public-site.vercel.app";
@@ -7,15 +8,14 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://modupath-public-sit
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Modupath | Your Pathway to Excellence",
+    default: "Modupath | S1–S6 Learning Resources in Scotland",
     template: "%s | Modupath"
   },
-  description:
-    "Modupath provides structured learning pathways and school-based assessment support for Scotland's S1–S6 learners.",
+  description: "Modupath develops online learning pathways, original teaching resources and assessment practice for Scotland’s S1–S6 school stages, supporting learners, teachers, families and schools.",
   applicationName: "Modupath",
   keywords: [
     "Modupath", "Scottish education", "S1", "S2", "S3", "S4", "S5", "S6",
-    "National 5 preparation", "school assessment", "learning resources Scotland"
+    "Scottish secondary school resources", "S1–S6 learning pathways", "National 5 study support", "Higher study preparation", "teacher resources Scotland", "school-based written assessment"
   ],
   authors: [{ name: "Modupath" }],
   alternates: { canonical: "/" },
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary",
     title: "Modupath | Your Pathway to Excellence",
-    description: "Learning pathways and school-based assessment support for Scotland's S1–S6 learners."
+    description: "Online learning pathways, teaching resources and assessment practice for Scotland’s S1–S6 school stages."
   },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true } }
 };
@@ -80,11 +80,39 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   const orgSchema = {
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": siteUrl + "#organization",
     name: "Modupath",
     url: siteUrl,
+    logo: siteUrl + "/images/modupath-crest.webp",
+    image: siteUrl + "/images/modupath-crest.webp",
     description:
-      "An education initiative focused on structured learning and school-based assessment support for Scotland's S1–S6 stages.",
-    email: "enquires.modupath@gmail.com"
+      "An online education initiative developing structured learning pathways, original teaching resources and assessment practice for Scotland's S1–S6 school stages.",
+    email: "enquires.modupath@gmail.com",
+    areaServed: {
+      "@type": "AdministrativeArea",
+      name: "Scotland, United Kingdom"
+    },
+    knowsAbout: [
+      "Scottish secondary education from S1 to S6",
+      "National 5 study and assessment preparation",
+      "Higher-level study preparation",
+      "Teacher learning resources",
+      "School-based written assessment"
+    ],
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "Enquiries",
+      email: "enquires.modupath@gmail.com",
+      availableLanguage: "English"
+    }
+  };
+
+  const websiteSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "Modupath",
+    url: siteUrl,
+    publisher: { "@id": siteUrl + "#organization" }
   };
 
   return (
@@ -94,21 +122,17 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }}
         />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
+        />
         <header className="site-header">
           <div className="container header-inner">
             <BrandMark />
             <nav className="main-nav" aria-label="Main navigation">
               <NavigationLinks />
             </nav>
-            <details className="mobile-menu">
-              <summary aria-label="Open navigation menu">
-                <span className="menu-lines" aria-hidden="true"><i /><i /><i /></span>
-                <span>Menu</span>
-              </summary>
-              <nav className="mobile-nav" aria-label="Mobile navigation">
-                <NavigationLinks />
-              </nav>
-            </details>
+            <MobileMenu />
           </div>
         </header>
         <main>{children}</main>
