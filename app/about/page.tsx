@@ -29,9 +29,8 @@ export default function AboutPage() {
         <h2>Who we support</h2>
         <p>Modupath is being developed for learners, parents, teachers and schools looking for additional structure around learning and assessment preparation. Course details and school arrangements will be published as they are confirmed.</p>
 
-        <h2>Created by</h2>
-        <p><strong>Akintayo Mofeoluwa Richard</strong></p>
-        <p>Modupath is being developed with a focus on clear learning pathways, original educational materials and practical collaboration with schools.</p>
+        <h2>Developed by Modupath</h2>
+        <p>Modupath is built around clear learning pathways, original educational materials and practical collaboration with schools.</p>
       </section>
     </>
   );
