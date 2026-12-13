@@ -29,8 +29,8 @@ export default function HomePage() {
           <div className="hero-art">
             <figure className="hero-photo-frame">
               <img
-                src="/images/students-classroom.webp"
-                alt="Illustrative photograph of secondary-school students studying together around a laptop."
+                src="https://images.pexels.com/photos/8423402/pexels-photo-8423402.jpeg?cs=srgb&dl=pexels-pavel-danilyuk-8423402.jpg&fm=jpg"
+                alt="Secondary-school students working together in small groups at classroom desks."
                 fetchPriority="high"
               />
               <figcaption className="hero-photo-caption">
