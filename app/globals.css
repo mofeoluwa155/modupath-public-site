@@ -536,3 +536,159 @@ main { min-width: 0; animation: page-enter .42s ease-out both; }
   .about-hero-actions { align-items: stretch; flex-direction: column; }
   .about-hero-actions .button { width: 100%; }
 }
+
+
+/* Assessment page: formats, principles, school workflow and certificates */
+.assessment-hero h1 { max-width: 850px; }
+.assessment-hero p { max-width: 800px; }
+.assessment-hero-actions { margin-top: 25px; }
+.assessment-hero .button {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #17243a !important;
+}
+.assessment-hero .button:hover {
+  background: #efcf7e;
+  border-color: #efcf7e;
+}
+.assessment-hero .button.secondary {
+  background: transparent;
+  color: #fff !important;
+  border-color: rgba(255,255,255,.5);
+}
+.assessment-format-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.assessment-format-card { padding: 30px; }
+.assessment-audience {
+  display: inline-block;
+  color: var(--purple);
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  font-weight: 800;
+  font-size: 10px;
+  margin-bottom: 8px;
+}
+.assessment-format-card h3 { font-size: 23px; margin: 0 0 10px; }
+.assessment-format-card p { font-size: 14px; color: var(--muted); margin: 0; }
+.assessment-availability { line-height: 1.7; }
+.assessment-principles-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.assessment-principle {
+  padding: 23px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+}
+.assessment-principle > span {
+  display: inline-block;
+  color: var(--purple);
+  letter-spacing: .14em;
+  font-size: 12px;
+  font-weight: 900;
+  margin-bottom: 15px;
+}
+.assessment-principle h3 { font-size: 17px; margin: 0 0 9px; }
+.assessment-principle p { color: var(--muted); font-size: 14px; margin: 0; }
+.assessment-process {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+.assessment-process-step {
+  padding: 22px 18px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: #fff;
+}
+.assessment-step-number {
+  display: inline-grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 12px;
+  color: var(--purple);
+  background: #f0ebfa;
+  font-size: 12px;
+  font-weight: 900;
+  margin-bottom: 15px;
+}
+.assessment-process-step h3 { font-size: 16px; margin: 0 0 9px; }
+.assessment-process-step p { color: var(--muted); font-size: 13px; margin: 0; }
+.assessment-role-panel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  padding: 27px 30px;
+  margin-top: 20px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #0b1e3b, #1c3a69);
+  color: #fff;
+}
+.assessment-role-label {
+  display: block;
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: .13em;
+  font-size: 11px;
+  font-weight: 900;
+  margin-bottom: 8px;
+}
+.assessment-role-panel p { color: #e0e8f4; font-size: 14px; margin: 0; }
+.assessment-guidance {
+  display: grid;
+  grid-template-columns: 1.1fr .9fr;
+  gap: 44px;
+  align-items: center;
+}
+.assessment-guidance h2,
+.assessment-certificate-panel h2 {
+  font-size: clamp(27px, 3vw, 37px);
+  letter-spacing: -.035em;
+  margin: 10px 0 14px;
+}
+.assessment-guidance > div:first-child p,
+.assessment-certificate-panel p {
+  color: var(--muted);
+  font-size: 15px;
+}
+.assessment-guidance-panel {
+  padding: 28px;
+  border-radius: 17px;
+  background: #fff;
+  border: 1px solid var(--line);
+}
+.assessment-guidance-panel h3 { font-size: 19px; margin: 0 0 15px; }
+.assessment-guidance-panel ol { padding-left: 22px; margin: 0; }
+.assessment-guidance-panel li { color: var(--muted); font-size: 14px; margin: 8px 0; }
+.assessment-certificate-panel {
+  max-width: 900px;
+  padding: 30px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: linear-gradient(135deg, #fff, #f5f2fc);
+}
+.assessment-certificate-panel p { margin-bottom: 0; }
+@media (max-width: 1050px) {
+  .assessment-principles-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .assessment-process { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 800px) {
+  .assessment-guidance { grid-template-columns: 1fr; gap: 25px; }
+  .assessment-process { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  .assessment-format-grid,
+  .assessment-principles-grid,
+  .assessment-process,
+  .assessment-role-panel { grid-template-columns: 1fr; }
+  .assessment-format-card,
+  .assessment-certificate-panel { padding: 23px 20px; }
+  .assessment-hero-actions { align-items: stretch; flex-direction: column; }
+  .assessment-hero-actions .button { width: 100%; }
+}
