@@ -202,7 +202,7 @@ export async function POST(request: NextRequest) {
 
     const gmailUser = (process.env.GMAIL_USER || "").trim();
     // Google displays App Passwords in groups; remove whitespace before SMTP authentication.
-    const gmailPassword = (process.env.GMAIL_APP_PASSWORD || "").replace(/\\s/g, "");
+    const gmailPassword = (process.env.GMAIL_APP_PASSWORD || "").replace(/\s/g, "");
     const recipient = (process.env.ENQUIRY_RECIPIENT || "enquires.modupath@gmail.com").trim();
 
     if (!gmailUser || !gmailPassword) {
