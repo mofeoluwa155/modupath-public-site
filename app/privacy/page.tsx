@@ -20,7 +20,7 @@ export default function PrivacyPage() {
         </div>
 
         <h2>1. Who is responsible for your information?</h2>
-        <p>Modupath is responsible for the personal information collected through this website. For privacy questions or requests, contact us at <a href="mailto:rmofeoluwa@gmail.com"><u>rmofeoluwa@gmail.com</u></a>.</p>
+        <p>Modupath is responsible for the personal information collected through this website. For privacy questions or requests, contact us at <a href="mailto:enquires.modupath@gmail.com"><u>enquires.modupath@gmail.com</u></a>.</p>
 
         <h2>2. What information do we collect?</h2>
         <p>When you use the enquiry form, we collect your full name, email address, enquiry type, subject and message. You may also provide the name of your school or organisation. The school or organisation field is optional.</p>
@@ -45,7 +45,7 @@ export default function PrivacyPage() {
 
         <h2>7. Your data protection rights</h2>
         <p>Depending on the circumstances, you can ask us for a copy of your information, ask us to correct it, ask us to delete it, ask us to limit how it is used, or object to its use. Some rights apply only in particular circumstances.</p>
-        <p>To make a request, email <a href="mailto:rmofeoluwa@gmail.com"><u>rmofeoluwa@gmail.com</u></a>. We may need to check your identity before acting on a request.</p>
+        <p>To make a request, email <a href="mailto:enquires.modupath@gmail.com"><u>enquires.modupath@gmail.com</u></a>. We may need to check your identity before acting on a request.</p>
         <p>You can also raise a concern with the UK Information Commissioner&apos;s Office (ICO) through its <a href="https://ico.org.uk/make-a-complaint/" target="_blank" rel="noreferrer"><u>complaints service</u></a>.</p>
 
         <h2>8. Children and students</h2>
