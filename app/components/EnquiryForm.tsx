@@ -4,6 +4,19 @@ import { FormEvent, useState } from "react";
 
 type FormState = "idle" | "sending" | "success" | "error";
 
+function validateEmailConfirmation(form: HTMLFormElement) {
+  const emailField = form.elements.namedItem("email");
+  const confirmField = form.elements.namedItem("confirmEmail");
+
+  if (emailField instanceof HTMLInputElement && confirmField instanceof HTMLInputElement) {
+    const email = emailField.value.trim().toLowerCase();
+    const confirmation = confirmField.value.trim().toLowerCase();
+    confirmField.setCustomValidity(
+      confirmation && email !== confirmation ? "Email addresses must match." : ""
+    );
+  }
+}
+
 export default function EnquiryForm() {
   const [status, setStatus] = useState<FormState>("idle");
   const [feedback, setFeedback] = useState("");
@@ -15,8 +28,22 @@ export default function EnquiryForm() {
     setStatus("sending");
     setFeedback("");
 
+    validateEmailConfirmation(form);
     const formData = new FormData(form);
+    const emailAddress = String(formData.get("email") ?? "").trim().toLowerCase();
+    const confirmedEmail = String(formData.get("confirmEmail") ?? "").trim().toLowerCase();
+
+    if (!emailAddress || emailAddress !== confirmedEmail) {
+      setStatus("error");
+      setFeedback("The email addresses do not match. Check both fields and try again.");
+      const confirmField = form.elements.namedItem("confirmEmail");
+      if (confirmField instanceof HTMLInputElement) confirmField.focus();
+      return;
+    }
+
     const payload = Object.fromEntries(formData.entries());
+    payload.email = emailAddress;
+    delete payload.confirmEmail;
 
     try {
       const response = await fetch("/api/enquiry", {
@@ -37,9 +64,9 @@ export default function EnquiryForm() {
 
       setStatus("success");
       setFeedback(
-        result.notificationSent === false
-          ? "Your enquiry has been saved. The email notification is temporarily unavailable, but your message has not been lost."
-          : "Thank you. Your enquiry has been received successfully."
+        result.notificationQueued === false
+          ? "Your enquiry has been saved. Email notifications are temporarily unavailable, but your message has not been lost."
+          : "Thank you. Your enquiry has been received. Modupath can use the email address you provided to respond."
       );
       form.reset();
     } catch (error) {
@@ -68,7 +95,18 @@ export default function EnquiryForm() {
         </div>
         <div className="field">
           <label htmlFor="email">Email address *</label>
-          <input id="email" name="email" type="email" inputMode="email" autoComplete="email" maxLength={254} required onChange={clearFeedback} />
+          <input id="email" name="email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} maxLength={254} required onChange={(event) => {
+            clearFeedback();
+            if (event.currentTarget.form) validateEmailConfirmation(event.currentTarget.form);
+          }} />
+        </div>
+        <div className="field">
+          <label htmlFor="confirmEmail">Confirm email address *</label>
+          <input id="confirmEmail" name="confirmEmail" type="email" inputMode="email" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={254} required aria-describedby="email-confirmation-help" onChange={(event) => {
+            clearFeedback();
+            if (event.currentTarget.form) validateEmailConfirmation(event.currentTarget.form);
+          }} />
+          <span className="form-help" id="email-confirmation-help">Enter the same email address again. Both addresses must match.</span>
         </div>
         <div className="field">
           <label htmlFor="enquiryType">Enquiry type *</label>
@@ -76,6 +114,7 @@ export default function EnquiryForm() {
             <option value="" disabled>Select one</option>
             <option value="School">School</option>
             <option value="Parent">Parent</option>
+            <option value="Teacher">Teacher</option>
             <option value="Student">Student</option>
             <option value="Other">Other</option>
           </select>
