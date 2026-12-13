@@ -43,7 +43,7 @@ export default function EnquiryForm() {
 
     const payload = Object.fromEntries(formData.entries());
     payload.email = emailAddress;
-    delete payload.confirmEmail;
+    // The API validates this value but deliberately does not store it.
 
     try {
       const response = await fetch("/api/enquiry", {
