@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
 import nodemailer from "nodemailer";
@@ -190,7 +190,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Save the enquiry before attempting email so a notification failure never loses the message.
+    // Save to Firestore first. The visitor receives success immediately after this write.
     const db = getDatabase();
     const doc = await db.collection("enquiries").add({
       ...enquiry,
@@ -201,60 +201,60 @@ export async function POST(request: NextRequest) {
     });
 
     const gmailUser = (process.env.GMAIL_USER || "").trim();
-    // Google displays App Passwords in groups; remove whitespace before SMTP authentication.
+    // App Passwords may be displayed with spaces; strip whitespace before SMTP authentication.
     const gmailPassword = (process.env.GMAIL_APP_PASSWORD || "").replace(/\s/g, "");
     const recipient = (process.env.ENQUIRY_RECIPIENT || "enquires.modupath@gmail.com").trim();
 
-    if (!gmailUser || !gmailPassword) {
-      await doc.update({
-        notificationStatus: "not_configured",
-        notificationUpdatedAt: FieldValue.serverTimestamp()
-      });
-      return NextResponse.json(
-        { ok: true, enquiryId: doc.id, notificationAccepted: false, notificationIssue: "not_configured" },
-        { status: 201 }
-      );
-    }
+    // Send notification after the response has been returned. Do not make the visitor wait for Gmail.
+    after(async () => {
+      if (!gmailUser || !gmailPassword) {
+        await doc.update({
+          notificationStatus: "not_configured",
+          notificationUpdatedAt: FieldValue.serverTimestamp()
+        }).catch((updateError: unknown) => {
+          console.error(
+            "Could not update Modupath notification status:",
+            updateError instanceof Error ? updateError.message : "Unknown Firestore error"
+          );
+        });
+        return;
+      }
 
-    try {
-      await sendEnquiryNotification(
-        enquiry,
-        doc.id,
-        gmailUser,
-        gmailPassword,
-        recipient
-      );
-
-      await doc.update({
-        notificationStatus: "accepted_by_gmail",
-        notificationUpdatedAt: FieldValue.serverTimestamp()
-      });
-
-      return NextResponse.json(
-        { ok: true, enquiryId: doc.id, notificationAccepted: true },
-        { status: 201 }
-      );
-    } catch (mailError) {
-      console.error(
-        "Modupath notification email failed:",
-        mailError instanceof Error ? mailError.message : "Unknown email error"
-      );
-
-      await doc.update({
-        notificationStatus: "failed",
-        notificationUpdatedAt: FieldValue.serverTimestamp()
-      }).catch((updateError: unknown) => {
-        console.error(
-          "Could not update Modupath notification status:",
-          updateError instanceof Error ? updateError.message : "Unknown Firestore error"
+      try {
+        await sendEnquiryNotification(
+          enquiry,
+          doc.id,
+          gmailUser,
+          gmailPassword,
+          recipient
         );
-      });
 
-      return NextResponse.json(
-        { ok: true, enquiryId: doc.id, notificationAccepted: false, notificationIssue: "delivery_failed" },
-        { status: 201 }
-      );
-    }
+        await doc.update({
+          notificationStatus: "accepted_by_gmail",
+          notificationUpdatedAt: FieldValue.serverTimestamp()
+        });
+      } catch (mailError) {
+        console.error(
+          "Modupath notification email failed:",
+          mailError instanceof Error ? mailError.message : "Unknown email error"
+        );
+
+        await doc.update({
+          notificationStatus: "failed",
+          notificationUpdatedAt: FieldValue.serverTimestamp()
+        }).catch((updateError: unknown) => {
+          console.error(
+            "Could not update Modupath notification status:",
+            updateError instanceof Error ? updateError.message : "Unknown Firestore error"
+          );
+        });
+      }
+    });
+
+    return NextResponse.json(
+      { ok: true, enquiryId: doc.id },
+      { status: 201 }
+    );
   } catch (error) {
     console.error(
       "Modupath enquiry API error:",
