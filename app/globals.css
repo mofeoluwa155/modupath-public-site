@@ -1052,3 +1052,350 @@ main { min-width: 0; animation: page-enter .42s ease-out both; }
   .courses-stage-card { transition: none; }
   .courses-stage-card:hover { transform: none; }
 }
+
+
+/* Homepage: clearer purpose, audience journeys and S1-S6 overview */
+.home-hero .home-hero-copy { max-width: 710px; }
+.home-hero h1 { max-width: 730px; }
+.home-hero p { max-width: 660px; }
+.home-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px 18px;
+  margin-top: 27px;
+  color: #dbe5f3;
+  font-size: 11px;
+  font-weight: 700;
+}
+.home-hero-meta span::before {
+  content: "✓";
+  color: var(--gold);
+  margin-right: 7px;
+  font-weight: 900;
+}
+.home-intro-grid {
+  display: grid;
+  grid-template-columns: .9fr 1.1fr;
+  gap: 52px;
+  align-items: center;
+}
+.home-intro-grid h2 {
+  font-size: clamp(29px, 3.6vw, 43px);
+  letter-spacing: -.035em;
+  margin: 10px 0 0;
+}
+.home-intro-grid p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+.home-audience-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.home-audience-card .text-link { margin-top: auto; padding-top: 18px; }
+.home-stage-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 13px;
+}
+.home-stage-card {
+  padding: 21px 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.home-stage-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px rgba(19,45,85,.08);
+}
+.home-stage-card > span {
+  color: var(--purple);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .13em;
+}
+.home-stage-card h3 { font-size: 17px; margin: 10px 0 8px; }
+.home-stage-card p { color: var(--muted); font-size: 12px; margin: 0; }
+.home-section-link { display: flex; justify-content: center; margin-top: 27px; }
+.home-approach-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.home-approach-card {
+  padding: 27px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: #fff;
+}
+.home-approach-card > span {
+  color: var(--purple);
+  font-weight: 900;
+  font-size: 12px;
+  letter-spacing: .14em;
+}
+.home-approach-card h3 { font-size: 20px; margin: 15px 0 9px; }
+.home-approach-card p { color: var(--muted); font-size: 14px; margin: 0; }
+.home-assessment-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 44px;
+  align-items: center;
+}
+.home-assessment-split > div:first-child h2 {
+  font-size: clamp(29px, 3.4vw, 40px);
+  letter-spacing: -.035em;
+  margin: 10px 0 14px;
+}
+.home-assessment-split > div:first-child p {
+  color: var(--muted);
+  font-size: 15px;
+}
+.home-assessment-panel {
+  padding: 30px;
+  border-radius: 17px;
+  color: white;
+  background: linear-gradient(145deg, #0b1e3b, #1c3a69);
+}
+.home-assessment-panel h3 { color: white; font-size: 21px; margin: 0; }
+.home-assessment-panel .check-list { margin-top: 19px; }
+.home-panel-link { color: #f0cf7c; margin-top: 20px; }
+.home-panel-link:hover { color: #fff; }
+.home-final-section { padding-top: 20px; }
+.home-final-section .cta-band { margin-bottom: 12px; }
+@media (max-width: 1050px) {
+  .home-stage-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 800px) {
+  .home-intro-grid, .home-assessment-split { grid-template-columns: 1fr; gap: 24px; }
+  .home-approach-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 620px) {
+  .home-hero-meta { display: grid; gap: 8px; }
+  .home-stage-grid, .home-approach-grid { grid-template-columns: 1fr; }
+  .home-stage-card, .home-approach-card { padding: 22px; }
+}
+
+/* For schools: teacher resources, partnership workflow and clear roles */
+.schools-hero h1 { max-width: 850px; }
+.schools-hero p { max-width: 800px; }
+.schools-hero-actions { margin-top: 26px; }
+.schools-hero .button {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #17243a !important;
+}
+.schools-hero .button:hover {
+  background: #efcf7e;
+  border-color: #efcf7e;
+}
+.schools-hero .button.secondary {
+  background: transparent;
+  color: #fff !important;
+  border-color: rgba(255,255,255,.5);
+}
+.schools-benefit-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.schools-benefit-card {
+  padding: 27px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: #fff;
+}
+.schools-benefit-card > span {
+  color: var(--purple);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: .14em;
+}
+.schools-benefit-card h3 { font-size: 19px; margin: 15px 0 9px; }
+.schools-benefit-card p { color: var(--muted); font-size: 14px; margin: 0; }
+.schools-resources-grid {
+  display: grid;
+  grid-template-columns: 1.1fr .9fr;
+  gap: 48px;
+  align-items: center;
+}
+.schools-resources-grid h2,
+.schools-planning-grid h2,
+.schools-faq h2 {
+  font-size: clamp(28px, 3.2vw, 39px);
+  letter-spacing: -.035em;
+  margin: 10px 0 14px;
+}
+.schools-resources-grid > div:first-child p,
+.schools-planning-grid > div:first-child p,
+.schools-faq > div:first-child p {
+  color: var(--muted);
+  font-size: 14px;
+}
+.schools-resource-list {
+  list-style: none;
+  padding: 0;
+  margin: 17px 0;
+  display: grid;
+  gap: 10px;
+}
+.schools-resource-list li {
+  color: #35445b;
+  font-size: 13px;
+}
+.schools-resource-list li::before {
+  content: "✓";
+  color: var(--purple);
+  margin-right: 9px;
+  font-weight: 900;
+}
+.schools-resource-panel {
+  padding: 31px;
+  border-radius: 17px;
+  background: linear-gradient(145deg, #0b1e3b, #1c3a69);
+  color: #fff;
+}
+.schools-panel-label {
+  color: var(--gold);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .15em;
+  font-weight: 900;
+}
+.schools-resource-panel h3 {
+  color: #fff;
+  font-size: 25px;
+  margin: 13px 0 10px;
+}
+.schools-resource-panel p {
+  color: #dbe5f3;
+  font-size: 14px;
+  margin: 0 0 22px;
+}
+.schools-resource-panel .button {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #17243a !important;
+}
+.schools-workflow {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 13px;
+}
+.schools-workflow-step {
+  padding: 21px 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+}
+.schools-workflow-step > span {
+  display: inline-grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  margin-bottom: 15px;
+  border-radius: 11px;
+  color: var(--purple);
+  background: #f0ebfa;
+  font-size: 12px;
+  font-weight: 900;
+}
+.schools-workflow-step h3 { font-size: 16px; margin: 0 0 8px; }
+.schools-workflow-step p { color: var(--muted); font-size: 12px; margin: 0; }
+.schools-responsibility-panel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  margin-top: 20px;
+  padding: 29px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #0b1e3b, #1c3a69);
+}
+.schools-responsibility-panel h3 {
+  color: #fff;
+  font-size: 20px;
+  margin: 9px 0;
+}
+.schools-responsibility-panel p {
+  color: #dbe5f3;
+  font-size: 13px;
+  margin: 0;
+}
+.schools-planning-grid {
+  display: grid;
+  grid-template-columns: .9fr 1.1fr;
+  gap: 46px;
+  align-items: start;
+}
+.schools-planning-list {
+  display: grid;
+  gap: 10px;
+}
+.schools-planning-list > div {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: #fff;
+  color: #536178;
+  font-size: 13px;
+}
+.schools-planning-list strong { color: var(--navy); }
+.schools-faq {
+  display: grid;
+  grid-template-columns: .8fr 1.2fr;
+  gap: 45px;
+  align-items: start;
+}
+.schools-faq-list { display: grid; gap: 10px; }
+.schools-faq-list details {
+  padding: 17px 19px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+.schools-faq-list summary {
+  position: relative;
+  padding-right: 24px;
+  color: var(--navy);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+}
+.schools-faq-list summary::-webkit-details-marker { display: none; }
+.schools-faq-list summary::after {
+  content: "+";
+  position: absolute;
+  right: 0;
+  top: -2px;
+  color: var(--purple);
+  font-size: 20px;
+}
+.schools-faq-list details[open] summary::after { content: "−"; }
+.schools-faq-list details p {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 12px 0 0;
+}
+.schools-final-cta { margin-top: 45px; margin-bottom: 10px; }
+@media (max-width: 1080px) {
+  .schools-workflow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 800px) {
+  .schools-resources-grid, .schools-planning-grid, .schools-faq { grid-template-columns: 1fr; gap: 25px; }
+  .schools-benefit-grid { grid-template-columns: 1fr 1fr; }
+  .schools-workflow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  .schools-hero-actions { align-items: stretch; flex-direction: column; }
+  .schools-hero-actions .button { width: 100%; }
+  .schools-benefit-grid, .schools-workflow, .schools-responsibility-panel { grid-template-columns: 1fr; }
+  .schools-benefit-card, .schools-resource-panel, .schools-responsibility-panel { padding: 23px 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-stage-card { transition: none; }
+  .home-stage-card:hover { transform: none; }
+}
