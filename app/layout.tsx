@@ -26,15 +26,15 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_GB",
     siteName: "Modupath",
-    title: "Modupath | Your Pathway to Excellence",
+    title: "Modupath | Scottish S1–S6 Learning Resources",
     description:
-      "Building strong foundations, supporting assessment preparation and helping learners progress through Scotland's school stages.",
+      "Online learning pathways, original study resources, teacher materials and school-based written assessment support for Scotland's S1–S6 stages.",
     url: siteUrl
   },
   twitter: {
     card: "summary",
     title: "Modupath | Your Pathway to Excellence",
-    description: "Online learning pathways, teaching resources and assessment practice for Scotland’s S1–S6 school stages."
+    description: "Online learning pathways, original study resources and assessment practice for Scotland’s S1–S6 school stages."
   },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true } }
 };
