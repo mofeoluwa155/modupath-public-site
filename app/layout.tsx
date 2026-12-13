@@ -87,7 +87,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     image: siteUrl + "/images/modupath-crest.webp",
     description:
       "An online education initiative developing structured learning pathways, original teaching resources and assessment practice for Scotland's S1–S6 school stages.",
-    email: "enquires.modupath@gmail.com",
+    email: "enquries.modupath@gmail.com",
     areaServed: {
       "@type": "AdministrativeArea",
       name: "Scotland, United Kingdom"
@@ -102,7 +102,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     contactPoint: {
       "@type": "ContactPoint",
       contactType: "Enquiries",
-      email: "enquires.modupath@gmail.com",
+      email: "enquries.modupath@gmail.com",
       availableLanguage: "English"
     }
   };
@@ -155,7 +155,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <h2>Information</h2>
               <Link href="/about">About Modupath</Link>
               <Link href="/privacy">Privacy notice</Link>
-              <a href="mailto:enquires.modupath@gmail.com">Email Modupath</a>
+              <a href="mailto:enquries.modupath@gmail.com">Email Modupath</a>
             </div>
           </div>
           <div className="container footer-bottom">

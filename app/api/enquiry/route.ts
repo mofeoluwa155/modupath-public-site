@@ -203,7 +203,7 @@ export async function POST(request: NextRequest) {
     const gmailUser = (process.env.GMAIL_USER || "").trim();
     // App Passwords may be displayed with spaces; strip whitespace before SMTP authentication.
     const gmailPassword = (process.env.GMAIL_APP_PASSWORD || "").replace(/\s/g, "");
-    const recipient = (process.env.ENQUIRY_RECIPIENT || "enquires.modupath@gmail.com").trim();
+    const recipient = (process.env.ENQUIRY_RECIPIENT || "enquries.modupath@gmail.com").trim();
 
     // Send notification after the response has been returned. Do not make the visitor wait for Gmail.
     after(async () => {
@@ -261,7 +261,7 @@ export async function POST(request: NextRequest) {
       error instanceof Error ? error.message : "Unknown error"
     );
     return NextResponse.json(
-      { error: "We could not save your enquiry just now. Please try again later or email enquires.modupath@gmail.com." },
+      { error: "We could not save your enquiry just now. Please try again later or email enquries.modupath@gmail.com." },
       { status: 503 }
     );
   }
