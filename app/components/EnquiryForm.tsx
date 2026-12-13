@@ -64,9 +64,9 @@ export default function EnquiryForm() {
 
       setStatus("success");
       setFeedback(
-        result.notificationQueued === false
-          ? "Your enquiry has been saved. Email notifications are temporarily unavailable, but your message has not been lost."
-          : "Thank you. Your enquiry has been received. Modupath can use the email address you provided to respond."
+        result.notificationAccepted === true
+          ? "Thank you. Your enquiry has been saved and the notification email was accepted by Gmail."
+          : "Your enquiry has been saved, but the email notification could not be sent. Your message has not been lost. Please contact enquires.modupath@gmail.com if your enquiry is urgent."
       );
       form.reset();
     } catch (error) {
