@@ -14,7 +14,7 @@ type Enquiry = {
   message: string;
 };
 
-const allowedTypes = new Set(["School", "Parent", "Student", "Other"]);
+const allowedTypes = new Set(["School", "Parent", "Teacher", "Student", "Other"]);
 
 function clean(value: unknown, max: number): string {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -165,18 +165,20 @@ export async function POST(request: NextRequest) {
 
     const enquiry: Enquiry = {
       fullName: clean(body.fullName, 100),
-      email: clean(body.email, 254),
+      email: clean(body.email, 254).toLowerCase(),
       enquiryType: clean(body.enquiryType, 30),
       organisation: clean(body.organisation, 150),
       subject: clean(body.subject, 150),
       message: clean(body.message, 5000)
     };
 
-    const emailPattern = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
+    const confirmEmail = clean(body.confirmEmail, 254).toLowerCase();
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const problems: string[] = [];
 
     if (!enquiry.fullName) problems.push("enter your full name");
     if (!emailPattern.test(enquiry.email)) problems.push("enter a valid email address");
+    if (confirmEmail !== enquiry.email) problems.push("make sure both email addresses match");
     if (!allowedTypes.has(enquiry.enquiryType)) problems.push("select an enquiry type");
     if (!enquiry.subject) problems.push("enter a subject");
     if (!enquiry.message) problems.push("write a message");
