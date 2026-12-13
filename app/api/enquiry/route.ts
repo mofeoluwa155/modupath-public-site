@@ -190,7 +190,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Save first. The visitor receives confirmation as soon as Firestore confirms the write.
+    // Save the enquiry before attempting email so a notification failure never loses the message.
     const db = getDatabase();
     const doc = await db.collection("enquiries").add({
       ...enquiry,
